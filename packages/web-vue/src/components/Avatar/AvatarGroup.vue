@@ -42,7 +42,7 @@
 import { toRefs, computed } from 'vue';
 import { AvatarGroupProps, AvatarGroupSlots } from './type';
 import { valueToPx, findComponentsFromVnodes } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useAvatarContext } from './hooks';
 import YcAvatar from './Avatar.vue';
 import YcPopover from '@/components/Popover';
 defineOptions({
@@ -64,7 +64,7 @@ const props = withDefaults(defineProps<AvatarGroupProps>(), {
 });
 const { maxCount } = toRefs(props);
 // 注入
-useContext().provide(props);
+useAvatarContext().provide(props);
 const nodes = computed(() => {
   const avatars = findComponentsFromVnodes(
     $slots.default?.() || [],

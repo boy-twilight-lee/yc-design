@@ -118,7 +118,7 @@
 import { ref, computed, StyleValue, nextTick } from 'vue';
 import { CascaderProps, CascaderEmits, CascaderOptionValue } from './type';
 import { sleep } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useCascaderContext } from './hooks';
 import { default as YcInput, InputInstance } from '@/components/Input';
 import {
   default as YcInputTag,
@@ -194,7 +194,7 @@ const {
   curPath,
   getValueKey,
   getOption,
-} = useContext().provide(props, emits, inputRef);
+} = useCascaderContext().provide(props, emits, inputRef);
 // 是否展示清除按钮
 const showClearBtn = computed(() => {
   let hasValue;

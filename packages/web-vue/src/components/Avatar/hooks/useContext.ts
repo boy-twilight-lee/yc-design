@@ -1,56 +1,44 @@
 import {
-  ref,
   toRefs,
-  Ref,
-  provide as _provide,
-  inject as _inject,
-  computed,
+  InjectionKey,
+  provide as vueProvide,
+  inject as vueInject,
 } from 'vue';
-import { AvatarProps, AvatarGroupProps as _AvatarGroupProps } from '../type';
+import { AvatarGroupProps as _AvatarGroupProps } from '../type';
 import { RecordType, Required } from '@shared/type';
 
-const AVATAR_CONTEXT_KEY = 'avatar-context';
-type AvatarContext = {
-  shape: Ref<AvatarProps['shape']>;
-  size: Ref<number>;
-  autoFixFontSize: Ref<boolean>;
-};
 type AvatarGroupProps = Required<_AvatarGroupProps>;
 
-export default function useAvatarContext() {
-  const provide = (props: RecordType) => {
-    const { shape, size, autoFixFontSize } = toRefs(props as AvatarGroupProps);
-    _provide<AvatarContext>(AVATAR_CONTEXT_KEY, {
-      shape,
-      size,
-      autoFixFontSize,
-    });
-  };
-  const inject = (props: RecordType) => {
-    const { shape, size, autoFixFontSize } = toRefs(props);
-    const {
-      shape: _shape,
-      size: _size,
-      autoFixFontSize: _autoFixFontSize,
-    } = _inject<AvatarContext>(AVATAR_CONTEXT_KEY, {
-      shape: ref('round'),
-      size: ref(40),
-      autoFixFontSize: ref(true),
-    });
-    return {
-      shape: computed(() => {
-        return shape.value ?? _shape.value;
-      }),
-      size: computed(() => {
-        return size.value ?? _size.value;
-      }),
-      autoFixFontSize: computed(() => {
-        return autoFixFontSize.value ?? _autoFixFontSize.value;
-      }),
-    };
-  };
+// 初始化头像组的尺寸、形状和文字缩放。
+const createAvatarContext = (props: RecordType) => {
+  const { shape, size, autoFixFontSize } = toRefs(props as AvatarGroupProps);
+
   return {
-    provide,
-    inject,
+    shape,
+    size,
+    autoFixFontSize,
+  };
+};
+
+// 共享头像组的尺寸、形状和文字缩放。
+export type AvatarContext = ReturnType<typeof createAvatarContext>;
+export const AVATAR_CONTEXT_KEY: InjectionKey<AvatarContext> =
+  Symbol('avatar-context');
+
+// 由 AvatarGroup 提供上下文，后代在缺少提供者时抛错。
+export default function useAvatarContext() {
+  return {
+    provide(...args: Parameters<typeof createAvatarContext>): AvatarContext {
+      const context = createAvatarContext(...args);
+      vueProvide(AVATAR_CONTEXT_KEY, context);
+      return context;
+    },
+    inject(): AvatarContext {
+      const context = vueInject(AVATAR_CONTEXT_KEY);
+      if (!context) {
+        throw new Error('AvatarContext is not provided');
+      }
+      return context;
+    },
   };
 }

@@ -113,11 +113,11 @@ import { MenuItemProps, MenuItemSlots } from './type';
 import { PopupMaxHeight } from '@shared/type';
 import { isUndefined, valueToPx, createReusableTemplate } from '@shared/utils';
 import {
-  default as useContext,
+  useMenuContext,
   MenuTreeNode,
   isMenuItemActive,
   getPopupMaxHeight,
-} from './hooks/useContext';
+} from './hooks';
 import MenuPopOption from './MenuPopOption.vue';
 import { default as YcDropdown, DoptionValue } from '@/components/Dropdown';
 import YcTooltip from '@/components/Tooltip';
@@ -156,7 +156,7 @@ const {
   max,
   menuItemWidths,
   emits,
-} = useContext().inject();
+} = useMenuContext().inject();
 // 当前节点的信息
 const curNode = computed(() => {
   const node = (menuTreeNodes.value.find(

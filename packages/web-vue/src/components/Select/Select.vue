@@ -127,7 +127,7 @@ import {
   SelectOptionData,
 } from './type';
 import { sleep } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useSelectContext } from './hooks';
 import SelectIcon from './SelectIcon.vue';
 import SelectView from './SelectView.vue';
 import { default as YcInput, InputInstance } from '@/components/Input';
@@ -214,7 +214,7 @@ const {
   computedInputValue,
   selectOptions,
   createOptions,
-} = useContext().provide(props, emits, inputRef);
+} = useSelectContext().provide(props, emits, inputRef);
 // 是否展示清除按钮
 const showClearBtn = computed(() => {
   const hasValue = multiple.value

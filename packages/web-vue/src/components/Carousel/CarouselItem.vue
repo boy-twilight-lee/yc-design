@@ -23,7 +23,7 @@
 <script lang="ts" setup>
 import { computed, useAttrs } from 'vue';
 import { CarouselItemSlots } from './type';
-import useContext from './hooks/useContext';
+import { useCarouselContext } from './hooks';
 defineOptions({
   name: 'CarouselItem',
 });
@@ -38,7 +38,7 @@ const {
   animationName,
   transitionTimingFunction,
   getValidIndex,
-} = useContext().inject();
+} = useCarouselContext().inject();
 const attrs = useAttrs();
 const index = computed(() => attrs.index as number);
 // 动态计算className

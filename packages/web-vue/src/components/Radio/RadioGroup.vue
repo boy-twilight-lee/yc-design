@@ -28,7 +28,7 @@
 
 <script lang="ts" setup>
 import { RadioGroupProps, RadioGroupEmits, RadioGroupSlots } from './type';
-import useContext from './hooks/useContext';
+import { useRadioContext } from './hooks';
 import YcRadio from './Radio.vue';
 defineOptions({
   name: 'RadioGroup',
@@ -45,7 +45,7 @@ const props = withDefaults(defineProps<RadioGroupProps>(), {
 });
 const emits = defineEmits<RadioGroupEmits>();
 // 注入数据
-const { options } = useContext().provide(props, emits);
+const { options } = useRadioContext().provide(props, emits);
 </script>
 
 <style lang="less">

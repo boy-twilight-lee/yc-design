@@ -4,8 +4,9 @@ import {
   Ref,
   computed,
   useSlots,
-  provide as _provide,
-  inject as _inject,
+  InjectionKey,
+  provide as vueProvide,
+  inject as vueInject,
 } from 'vue';
 import { AnchorProps as _AnchorProps } from '../type';
 import { RecordType, Required } from '@shared/type';
@@ -17,75 +18,69 @@ import {
 } from '@shared/utils';
 import AnchorLink from '../AnchorLink.vue';
 
-const ANCHOR_CONTEXT_KEY = 'anchor-context';
-type AnchorContext = {
-  changeHash: Ref<boolean>;
-  smooth: Ref<boolean>;
-  boundary: Ref<string | number>;
-  lineLess: Ref<boolean>;
-  curHref: Ref<string>;
-  scrollContainer: Ref<HTMLElement | undefined>;
-};
 type AnchorProps = Required<_AnchorProps>;
 
-export default function useAnchorContext() {
-  const provide = (
-    props: RecordType,
-    listRef: Ref<HTMLDivElement | undefined>
-  ) => {
-    const {
-      changeHash,
-      smooth,
-      boundary,
-      lineLess,
-      scrollContainer: _scrollContainer,
-    } = toRefs(props as AnchorProps);
-    // 插槽
-    const slots = useSlots();
-    // 当前的link
-    const curHref = ref<string>('');
-    // hrefs
-    const hrefs = computed(() => {
-      const nodes = findComponentsFromVnodes(
-        slots.default?.() || [],
-        AnchorLink.name as string
-      );
-      return nodes.map((node) => node.props?.href);
-    });
-    // 滚动容器
-    const scrollContainer = computed(() => {
-      return isUndefined(_scrollContainer.value)
-        ? findFirstScrollableParent(listRef.value)
-        : getElement(_scrollContainer.value);
-    });
-    // 上下文
-    const context = {
-      changeHash,
-      smooth,
-      boundary,
-      lineLess,
-      curHref,
-      scrollContainer,
-    };
-    _provide<AnchorContext>(ANCHOR_CONTEXT_KEY, context);
-    return {
-      ...context,
-      hrefs,
-    };
-  };
-  const inject = () => {
-    // 接收的值
-    return _inject<AnchorContext>(ANCHOR_CONTEXT_KEY, {
-      changeHash: ref(true),
-      smooth: ref(true),
-      boundary: ref('start'),
-      curHref: ref(''),
-      lineLess: ref(false),
-      scrollContainer: ref(),
-    });
-  };
+// 初始化锚点列表的链接和滚动定位。
+const createAnchorContext = (
+  props: RecordType,
+  listRef: Ref<HTMLDivElement | undefined>
+) => {
+  const {
+    changeHash,
+    smooth,
+    boundary,
+    lineLess,
+    scrollContainer: _scrollContainer,
+  } = toRefs(props as AnchorProps);
+  // 插槽
+  const slots = useSlots();
+  // 当前的link
+  const curHref = ref<string>('');
+  // 从插槽收集锚点链接，供列表定位。
+  const hrefs = computed(() => {
+    const nodes = findComponentsFromVnodes(
+      slots.default?.() || [],
+      AnchorLink.name as string
+    );
+    return nodes.map((node) => node.props?.href);
+  });
+  // 滚动容器
+  const scrollContainer = computed(() => {
+    return isUndefined(_scrollContainer.value)
+      ? findFirstScrollableParent(listRef.value)
+      : getElement(_scrollContainer.value);
+  });
+
   return {
-    provide,
-    inject,
+    changeHash,
+    smooth,
+    boundary,
+    lineLess,
+    curHref,
+    scrollContainer,
+    hrefs,
+  };
+};
+
+// 共享锚点列表的链接和滚动定位。
+export type AnchorContext = ReturnType<typeof createAnchorContext>;
+const ANCHOR_CONTEXT_KEY: InjectionKey<AnchorContext> =
+  Symbol('anchor-context');
+
+// 由 Anchor 提供上下文，后代在缺少提供者时抛错。
+export default function useAnchorContext() {
+  return {
+    provide(...args: Parameters<typeof createAnchorContext>): AnchorContext {
+      const context = createAnchorContext(...args);
+      vueProvide(ANCHOR_CONTEXT_KEY, context);
+      return context;
+    },
+    inject(): AnchorContext {
+      const context = vueInject(ANCHOR_CONTEXT_KEY);
+      if (!context) {
+        throw new Error('AnchorContext is not provided');
+      }
+      return context;
+    },
   };
 }

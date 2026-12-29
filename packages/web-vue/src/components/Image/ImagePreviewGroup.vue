@@ -32,7 +32,7 @@ import {
   ImagePreviewGroupSlots,
 } from './type';
 import { onKeyStroke } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useImageContext } from './hooks';
 import ImagePreview from './ImagePreview.vue';
 import ImagePreviewArrow from './ImagePreviewArrow.vue';
 defineOptions({
@@ -68,10 +68,8 @@ const emits = defineEmits<ImagePreviewGroupEmits>();
 // 解构属性
 const { srcList: _srcList, infinite, keyboard } = toRefs(props);
 // 注入数据
-const { src, srcList, computedCurrent, computedVisible } = useContext().provide(
-  props,
-  emits
-);
+const { src, srcList, computedCurrent, computedVisible } =
+  useImageContext().provide(props, emits);
 const lisenters: Array<() => void> = [];
 // 处理index发生改变
 const handleCurrentChange = (type: string) => {

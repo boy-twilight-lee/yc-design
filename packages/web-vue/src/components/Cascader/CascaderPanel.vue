@@ -36,14 +36,14 @@
 </template>
 
 <script lang="ts" setup>
-import { default as useContext, findOptions } from './hooks/useContext';
+import { useCascaderContext, findOptions } from './hooks';
 import YcCascaderOption from './CascaderOption.vue';
 import YcScrollbar from '@/components/Scrollbar';
 import YcSpin from '@/components/Spin';
 import YcEmpty from '@/components/Empty';
 // 接收注入
 const { options, curLevel, curPath, maxLevel, loading, slots } =
-  useContext().inject();
+  useCascaderContext().inject();
 </script>
 
 <style lang="less">

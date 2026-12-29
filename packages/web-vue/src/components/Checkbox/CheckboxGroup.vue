@@ -28,7 +28,7 @@ import {
   CheckboxGroupEmits,
   CheckboxGroupSlots,
 } from './type';
-import useContext from './hooks/useContext';
+import { useCheckboxContext } from './hooks';
 import YcCheckbox from './Checkbox.vue';
 defineOptions({
   name: 'CheckboxGroup',
@@ -44,7 +44,7 @@ const props = withDefaults(defineProps<CheckboxGroupProps>(), {
 });
 const emits = defineEmits<CheckboxGroupEmits>();
 // 注入数据
-const { options } = useContext().provide(props, emits);
+const { options } = useCheckboxContext().provide(props, emits);
 </script>
 
 <style lang="less">

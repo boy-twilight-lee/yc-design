@@ -22,7 +22,7 @@
 <script lang="ts" setup>
 import { toRefs, computed } from 'vue';
 import { IconArrowRight } from '@shared/icons';
-import useContext from './hooks/useContext';
+import { useCarouselContext } from './hooks';
 const props = defineProps<{
   type: 'pre' | 'next';
 }>();
@@ -32,7 +32,7 @@ defineEmits<{
 const { type } = toRefs(props);
 // 接收注入
 const { showArrow, direction, arrowClass, computedCurrent } =
-  useContext().inject();
+  useCarouselContext().inject();
 // 旋转角度
 const rotate = computed(() => {
   if (type.value == 'next') {

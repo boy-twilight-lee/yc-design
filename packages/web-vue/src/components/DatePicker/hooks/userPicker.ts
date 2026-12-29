@@ -16,7 +16,7 @@ import {
   isDayjs,
 } from '@shared/utils';
 import { RecordType } from '@/components/_shared/type';
-import useContext from './useContext';
+import usePickerInputContext from './useContext';
 
 export default function usePicker(params: {
   props: RecordType;
@@ -254,7 +254,7 @@ export default function usePicker(params: {
     );
   };
   // input-context
-  useContext().provide(
+  usePickerInputContext().provide(
     {
       computedValue,
       computedVisible,

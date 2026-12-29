@@ -100,7 +100,7 @@
 import { nextTick, ref, watch } from 'vue';
 import { PaginationProps, PaginationEmits, PaginationSlots } from './type';
 import { isNumber, useI18n } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { usePaginationContext } from './hooks';
 import PaginationItem from './PaginationItem.vue';
 import YcSelect from '@/components/Select';
 import YcInputNumber from '@/components/InputNumber';
@@ -144,7 +144,7 @@ const {
   size,
   total,
   sizeOptions,
-} = useContext().provide(props, emits);
+} = usePaginationContext().provide(props, emits);
 // 国际化
 const { t } = useI18n();
 // 设置失焦的时候设置value

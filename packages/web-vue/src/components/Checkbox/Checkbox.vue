@@ -41,8 +41,8 @@
 <script lang="ts" setup>
 import { toRefs, computed } from 'vue';
 import { CheckboxProps, CheckboxEmits, CheckboxSlots } from './type';
-import { useControlValue, isUndefined } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { hasProvider, useControlValue, isUndefined } from '@shared/utils';
+import { useCheckboxContext, CHECKBOX_CONTEXT_KEY } from './hooks';
 import { IconCheckboxChecked } from '@shared/icons';
 import { IconButton } from '@shared/components';
 defineOptions({
@@ -63,13 +63,10 @@ const {
   value: checkboxValue,
   disabled,
 } = toRefs(props);
-// 接收注入
-const {
-  computedValue,
-  max,
-  hasGroup,
-  disabled: injectDisabled,
-} = useContext().inject();
+// 分组时由复选框组管理选中集合，独立使用时管理布尔值。
+const group = hasProvider(CHECKBOX_CONTEXT_KEY)
+  ? useCheckboxContext().inject()
+  : undefined;
 // checkbox受控的值
 const checked = useControlValue<boolean>(
   modelValue,
@@ -80,15 +77,17 @@ const checked = useControlValue<boolean>(
 );
 // 用于显示的值
 const computedChecked = computed(() => {
-  return hasGroup.value
-    ? computedValue.value.includes(checkboxValue.value)
+  return group
+    ? group.computedValue.value.includes(checkboxValue.value)
     : checked.value;
 });
-// 禁用
+// 达到组上限时保留已选项的取消操作。
 const computedDisabled = computed(() => {
+  if (!group) return disabled.value;
+  const { disabled: groupDisabled, max, computedValue } = group;
   return (
     disabled.value ||
-    injectDisabled.value ||
+    groupDisabled.value ||
     (!isUndefined(max.value) &&
       !computedChecked.value &&
       computedValue.value.length >= max.value)
@@ -97,11 +96,12 @@ const computedDisabled = computed(() => {
 // 处理check发生改变
 const handleCollect = (e: Event) => {
   // 如果外面没有嵌套checkbox-group则执行收集就可以了
-  if (!hasGroup.value) {
+  if (!group) {
     const curChecked = (e.target as HTMLInputElement)?.checked;
     checked.value = curChecked;
     emits('change', curChecked, e);
   } else {
+    const { computedValue } = group;
     computedValue.value = computedChecked.value
       ? computedValue.value.filter((item) => item != checkboxValue.value)
       : [...computedValue.value, checkboxValue.value];

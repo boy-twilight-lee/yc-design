@@ -15,14 +15,17 @@
 
 <script lang="ts" setup>
 import { DgroupProps, DgroupSlots } from './type';
-import useMenuContext from '@/components/Menu/hooks/useContext';
+import { hasProvider } from '@shared/utils';
+import { useMenuContext, MENU_CONTEXT_KEY } from '@/components/Menu';
 defineOptions({
   name: 'Dgroup',
 });
 defineSlots<DgroupSlots>();
 defineProps<DgroupProps>();
-// dropdown传递的值
-const { theme } = useMenuContext().inject();
+// 菜单内的分组继承主题，普通下拉分组使用亮色。
+const theme = hasProvider(MENU_CONTEXT_KEY)
+  ? useMenuContext().inject().theme
+  : 'light';
 </script>
 
 <style lang="less">

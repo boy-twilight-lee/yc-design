@@ -13,7 +13,7 @@
 
 <script lang="ts" setup>
 import { CollapseProps, CollapseEmits, CollapseSlots } from './type';
-import useContext from './hooks/useContext';
+import { useCollapseContext } from './hooks';
 defineOptions({
   name: 'Collapse',
 });
@@ -29,7 +29,7 @@ const props = withDefaults(defineProps<CollapseProps>(), {
 });
 const emits = defineEmits<CollapseEmits>();
 // 注入数据
-useContext().provide(props, emits);
+useCollapseContext().provide(props, emits);
 </script>
 
 <style lang="less">

@@ -44,13 +44,14 @@
 <script lang="ts" setup>
 import { DescData } from './type';
 import { isObject, getSlotFunction } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useDescriptionsContext } from './hooks';
 
 defineProps<{
   data: DescData;
   index: number;
 }>();
-const { labelStyle, valueStyle, slots, align } = useContext().inject();
+const { labelStyle, valueStyle, slots, align } =
+  useDescriptionsContext().inject();
 </script>
 
 <style lang="less">

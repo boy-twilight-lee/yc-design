@@ -23,7 +23,7 @@
 import { toRefs } from 'vue';
 import { AnchorLinkProps, AnchorLinkSlots } from './type';
 import { getElement, isNumber } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useAnchorContext } from './hooks';
 defineOptions({
   name: 'AnchorLink',
 });
@@ -35,7 +35,7 @@ const props = withDefaults(defineProps<AnchorLinkProps>(), {
 const { href } = toRefs(props);
 // 接收注入
 const { smooth, boundary, changeHash, curHref, lineLess, scrollContainer } =
-  useContext().inject();
+  useAnchorContext().inject();
 // 处理点击
 const handleClick = (e: MouseEvent) => {
   curHref.value = href.value;

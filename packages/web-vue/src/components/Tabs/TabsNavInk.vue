@@ -6,14 +6,14 @@
 import { computed, toRefs } from 'vue';
 import { valueToPx, isUndefined } from '@shared/utils';
 import { RecordType } from '@shared/type';
-import useContext from './hooks/useContext';
+import { useTabsContext } from './hooks';
 const props = defineProps<{
   curIndex: number;
   panes: RecordType[];
 }>();
 const { curIndex, panes } = toRefs(props);
 // 接收注入
-const { titleRefs, listRef, direction, editable } = useContext().inject();
+const { titleRefs, listRef, direction, editable } = useTabsContext().inject();
 // 计算sliderWidth
 const sliderStyle = computed(() => {
   // 当前的pane

@@ -89,7 +89,7 @@ import {
   UnitType,
   isValidTimeRange,
 } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useTimePickerContext } from './hooks';
 import YcButton from '@/components/Button';
 import {
   default as YcScrollbar,
@@ -111,7 +111,7 @@ const {
   watchValueChange,
   disabledTime,
   scrollbarProps,
-} = useContext().inject();
+} = useTimePickerContext().inject();
 // 国际化
 const { t } = useI18n();
 // 滚动的refs

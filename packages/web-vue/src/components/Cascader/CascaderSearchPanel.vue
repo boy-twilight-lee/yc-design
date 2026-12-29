@@ -17,12 +17,12 @@
 </template>
 
 <script lang="ts" setup>
-import useContext from './hooks/useContext';
+import { useCascaderContext } from './hooks';
 import YcCascaderOption from './CascaderOption.vue';
 import YcScrollbar from '@/components/Scrollbar';
 import YcEmpty from '@/components/Empty';
 // 接收注入
-const { searchOptions, slots } = useContext().inject();
+const { searchOptions, slots } = useCascaderContext().inject();
 </script>
 
 <style lang="less">

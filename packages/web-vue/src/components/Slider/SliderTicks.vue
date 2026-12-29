@@ -24,7 +24,7 @@
 <script lang="ts" setup>
 import { toRefs } from 'vue';
 import { RecordType } from '@shared/type';
-import useContext from './hooks/useContext';
+import { useSliderContext } from './hooks';
 const props = defineProps<{
   type: 'dots' | 'marks' | 'ticks';
   data: RecordType[];
@@ -35,7 +35,7 @@ defineEmits<{
 const { type } = toRefs(props);
 // 接收注入
 const { min, max, startValue, endValue, range, direction, normalizeValue } =
-  useContext().inject();
+  useSliderContext().inject();
 // 计算position
 const getPosition = (value: number) => {
   const curValue = normalizeValue(value);

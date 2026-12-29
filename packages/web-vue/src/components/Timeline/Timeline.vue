@@ -21,7 +21,7 @@
 
 <script lang="ts" setup>
 import { TimelineProps, TimelineSlots } from './type';
-import useContext from './hooks/useContext';
+import { useTimelineContext } from './hooks';
 
 defineOptions({
   name: 'Timeline',
@@ -37,7 +37,7 @@ const props = withDefaults(defineProps<TimelineProps>(), {
   labelPosition: 'same',
 });
 // 注入数据
-const { direction, mode, timelineItems } = useContext().provide(props);
+const { direction, mode, timelineItems } = useTimelineContext().provide(props);
 // 获取position
 const getPoistion = (i: number) => {
   if (mode.value != 'alternate') {

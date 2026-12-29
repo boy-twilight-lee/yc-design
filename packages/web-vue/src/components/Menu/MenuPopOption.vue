@@ -31,7 +31,7 @@
 </template>
 
 <script lang="ts" setup>
-import { MenuTreeNode } from './hooks/useContext';
+import { MenuTreeNode } from './hooks';
 import {
   Doption as YcDoption,
   Dsubmenu as YcDsubmenu,

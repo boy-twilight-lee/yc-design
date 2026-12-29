@@ -57,7 +57,7 @@
 
 <script lang="ts" setup>
 import { FileItem } from './type';
-import useContext from './hooks/useContext';
+import { useUploadContext } from './hooks';
 import { IconDelete, IconFile } from '@shared/icons';
 import { IconButton } from '@shared/components';
 // 接收注入
@@ -71,7 +71,7 @@ const {
   customIcon,
   slots,
   handleDelFile,
-} = useContext().inject();
+} = useUploadContext().inject();
 // 渲染文件icon
 const renderFileIcon = (fileItem: FileItem) => {
   if (slots['file-icon']) {

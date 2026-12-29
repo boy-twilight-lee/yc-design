@@ -20,7 +20,7 @@
 import { toRefs } from 'vue';
 import { GridRowProps, GridRowSlots } from './type';
 import { mediaQueryHandler, valueToPx } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useGridContext } from './hooks';
 defineOptions({
   name: 'Row',
 });
@@ -34,7 +34,7 @@ const props = withDefaults(defineProps<GridRowProps>(), {
 });
 const { div, wrap, justify, align } = toRefs(props);
 // 注入
-const { breakpoint, gutter } = useContext().provide(props);
+const { breakpoint, gutter } = useGridContext().provide(props);
 // 媒体查询管理器
 mediaQueryHandler((name) => {
   breakpoint.value = name;

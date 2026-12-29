@@ -56,7 +56,7 @@ import { watch, nextTick, ref, toRefs, computed } from 'vue';
 import { IconDate } from '@shared/icons';
 import { useI18n } from '@shared/utils';
 import { IconButton } from '@shared/components';
-import userPickerInputContext from '../hooks/useContext';
+import { usePickerInputContext } from '../hooks';
 import YcInput, { InputInstance } from '@/components/Input';
 import YcTrigger from '@/components/Trigger';
 defineOptions({
@@ -74,7 +74,7 @@ defineEmits<{
   (e: 'popup-visible-change', val: boolean): void;
 }>();
 const { props, computedVisible, formatValue, showClearBtn, onClear } =
-  userPickerInputContext().inject();
+  usePickerInputContext().inject();
 const {
   popupContainer,
   unmountOnClose,

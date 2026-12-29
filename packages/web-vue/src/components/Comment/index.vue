@@ -66,8 +66,8 @@
 
 <script lang="ts" setup>
 import { CommentProps, CommentSlots } from './type';
-import { isObject } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { hasProvider, isObject } from '@shared/utils';
+import { useCommentContext, COMMENT_CONTEXT_KEY } from './hooks';
 import YcAvatar from '@/components/Avatar';
 defineOptions({
   name: 'Comment',
@@ -80,7 +80,13 @@ withDefaults(defineProps<CommentProps>(), {
   datetime: '',
   align: 'left',
 });
-const { hasChildren } = useContext();
+// 根评论创建上下文，后代只在同一棵评论树中登记一次。
+const isReply = hasProvider(COMMENT_CONTEXT_KEY);
+const context = isReply
+  ? useCommentContext().inject()
+  : useCommentContext().provide();
+if (isReply) context.registerReply();
+const { hasChildren } = context;
 </script>
 
 <style lang="less">

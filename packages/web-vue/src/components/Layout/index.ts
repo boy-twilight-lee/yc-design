@@ -11,6 +11,7 @@ export type LayoutFooterInstance = InstanceType<typeof _LayoutFooter>;
 export type LayoutContentInstance = InstanceType<typeof _LayoutContent>;
 export type LayoutSiderInstance = InstanceType<typeof _LayoutSider>;
 export * from './type';
+export { useSiderContext, LAYOUT_CONTEXT_KEY } from './hooks';
 
 const Layout = Object.assign(_Layout, {
   content: _LayoutContent,

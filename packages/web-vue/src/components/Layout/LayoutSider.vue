@@ -67,7 +67,7 @@ import { ref, toRefs, computed, CSSProperties } from 'vue';
 import { LayoutSiderProps, LayoutSiderEmits, LayoutSiderSlots } from './type';
 import { mediaQueryHandler, valueToPx } from '@shared/utils';
 import { IconArrowRight } from '@shared/icons';
-import useSiderContext from './hooks/useSiderContext';
+import { useSiderContext } from './hooks';
 import YcResizeBox from '@/components/ResizeBox';
 defineOptions({
   name: 'LayoutSider',

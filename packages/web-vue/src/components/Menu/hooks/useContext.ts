@@ -1,8 +1,9 @@
 import {
   ref,
   Ref,
-  provide as _provide,
-  inject as _inject,
+  InjectionKey,
+  provide as vueProvide,
+  inject as vueInject,
   toRefs,
   VNode,
   computed,
@@ -10,16 +11,9 @@ import {
   isVNode,
 } from 'vue';
 import { MenuProps as _MenuProps, MenuEmits } from '../type';
-import { TooltipProps } from '@/components/Tooltip';
-import { TriggerProps } from '@/components/Trigger';
+import { RecordType, Required, PopupMaxHeight } from '@shared/type';
 import {
-  RecordType,
-  Required,
-  PopupMaxHeight,
-  Direction,
-  Theme,
-} from '@shared/type';
-import {
+  hasProvider,
   isObject,
   isFunction,
   isNumber,
@@ -30,32 +24,12 @@ import {
   useControlValue,
 } from '@shared/utils';
 import useCalcMaxMenuItem from './useCalcMaxMenuItems';
-import useSiderContext from '@/components/Layout/hooks/useSiderContext';
-import SubMenu from '../SubMenu.vue';
-import MenuItem from '../MenuItem.vue';
+import { useSiderContext, LAYOUT_CONTEXT_KEY } from '@/components/Layout';
 
-const MENU_CONTEXT_KEY = 'menu-context';
-type MenuContext = {
-  computedSelectedKeys: Ref<string>;
-  computedOpenKeys: Ref<string[]>;
-  computedCollapsed: Ref<boolean>;
-  levelIndent: Ref<number>;
-  accordion: Ref<boolean>;
-  autoOpen: Ref<boolean>;
-  autoOpenSelected: Ref<boolean>;
-  mode: Ref<Direction>;
-  theme: Ref<Theme>;
-  autoScrollIntoView: Ref<boolean>;
-  scrollConfig: Ref<ScrollIntoViewOptions>;
-  popupMaxHeight: Ref<number | undefined>;
-  triggerProps: Ref<TriggerProps>;
-  tooltipProps: Ref<TooltipProps>;
-  menuTreeNodes: Ref<MenuTreeNode[]>;
-  menuTree: Ref<MenuTreeNode[]>;
-  menuItemWidths: Ref<number[]>;
-  max: Ref<number>;
-  emits: MenuEmits;
-};
+// 按组件声明的名称识别插槽节点，避免菜单上下文反向加载下拉菜单。
+const SUB_MENU_NAME = 'SubMenu';
+const MENU_NODE_NAMES = [SUB_MENU_NAME, 'MenuItem'];
+// 菜单节点保留父级关系和标签渲染函数，供折叠菜单复用。
 export type MenuTreeNode = {
   id: string;
   type: 'submenu' | 'menuitem';
@@ -80,7 +54,7 @@ export function flattenMenuTree(vnodes: VNode[], componentName: string[]) {
       if (!isVNode(node)) continue;
       const id = nanoid(8);
       const name = (node.type as RecordType)?.name;
-      const isSubMenu = name === SubMenu.name;
+      const isSubMenu = name === SUB_MENU_NAME;
       const props = node.props as RecordType;
       const children = node.children as RecordType;
       const subTree = node.component?.subTree;
@@ -185,149 +159,138 @@ export const getPopupMaxHeight = (popupMaxHeight: PopupMaxHeight) => {
   }
 };
 
-export default function useMenuContext() {
-  const provide = (
-    props: RecordType,
-    emits: MenuEmits,
-    menuRef: Ref<HTMLDivElement | undefined>
-  ) => {
-    // 解构属性
-    const {
-      selectedKeys,
-      defaultSelectedKeys,
-      openKeys,
-      defaultOpenKeys,
-      levelIndent,
-      collapsed,
-      defaultCollapsed,
-      breakpoint,
-      accordion,
-      autoOpen,
-      triggerProps,
-      tooltipProps,
-      autoOpenSelected,
-      mode,
-      autoScrollIntoView,
-      scrollConfig,
-      collapsedWidth,
-      theme: _theme,
-      popupMaxHeight: _popupMaxHeight,
-    } = toRefs(props as MenuProps);
-    const { theme: siderTheme, collapsed: injectCollapsed } =
-      useSiderContext().inject();
-    // 选中的key
-    const computedSelectedKeys = useControlValue<string>(
-      selectedKeys,
-      defaultSelectedKeys.value,
-      (val) => {
-        emits('update:selectedKeys', val);
+// 初始化菜单树的选择、展开和布局。
+const createMenuContext = (
+  props: RecordType,
+  emits: MenuEmits,
+  menuRef: Ref<HTMLDivElement | undefined>
+) => {
+  // 解构属性
+  const {
+    selectedKeys,
+    defaultSelectedKeys,
+    openKeys,
+    defaultOpenKeys,
+    levelIndent,
+    collapsed,
+    defaultCollapsed,
+    breakpoint,
+    accordion,
+    autoOpen,
+    triggerProps,
+    tooltipProps,
+    autoOpenSelected,
+    mode,
+    autoScrollIntoView,
+    scrollConfig,
+    collapsedWidth,
+    theme: _theme,
+    popupMaxHeight: _popupMaxHeight,
+  } = toRefs(props as MenuProps);
+  // 独立菜单只使用自身配置，侧边栏内的菜单同时继承布局状态。
+  const sider = hasProvider(LAYOUT_CONTEXT_KEY)
+    ? useSiderContext().inject()
+    : undefined;
+  // 选中的key
+  const computedSelectedKeys = useControlValue<string>(
+    selectedKeys,
+    defaultSelectedKeys.value,
+    (val) => {
+      emits('update:selectedKeys', val);
+    }
+  );
+  // 收缩状态
+  const computedCollapsed = useControlValue<boolean>(
+    collapsed,
+    defaultCollapsed.value,
+    (val) => {
+      if (val) {
+        computedOpenKeys.value = [];
       }
-    );
-    // 收缩状态
-    const computedCollapsed = useControlValue<boolean>(
-      collapsed,
-      defaultCollapsed.value,
-      (val) => {
-        if (val) {
-          computedOpenKeys.value = [];
-        }
-        emits('update:collapsed', val);
-      },
-      (val) => {
-        return val || injectCollapsed.value;
-      }
-    );
-    // 展开的key
-    const computedOpenKeys = useControlValue<string[]>(
-      openKeys,
-      defaultOpenKeys.value,
-      (val) => {
-        emits('update:openKeys', val);
-      }
-    );
-    // popMaxHeight
-    const popupMaxHeight = computed(() => {
-      return getPopupMaxHeight(_popupMaxHeight.value);
-    });
-    // 处理树形结构
-    const slots = useSlots();
-    // 扁平化的树节点
-    const menuTreeNodes = computed(() => {
-      return flattenMenuTree(slots.default?.() || [], [
-        SubMenu.name ?? '',
-        MenuItem.name ?? '',
-      ]);
-    });
-    // menuItemdoms
-    const menuItemWidths = ref<number[]>([]);
-    // 树节点
-    const menuTree = computed(() => buildMenuTree(menuTreeNodes.value));
-    // theme
-    const theme = computed(() => {
-      return _theme.value || siderTheme.value || 'light';
-    });
-    // 横向宽度检测
-    const { max } = useCalcMaxMenuItem({
-      menuRef,
-      menuItemWidths,
-      menuTree,
-      mode,
-    });
-    // 上下文
-    const context = {
-      computedSelectedKeys,
-      computedOpenKeys,
-      computedCollapsed,
-      levelIndent,
-      accordion,
-      autoOpen,
-      triggerProps,
-      tooltipProps,
-      mode,
-      autoOpenSelected,
-      popupMaxHeight,
-      autoScrollIntoView,
-      scrollConfig,
-      theme,
-      menuTreeNodes,
-      menuTree,
-      max,
-      menuItemWidths,
-      emits,
-    };
-    // 注入
-    _provide<MenuContext>(MENU_CONTEXT_KEY, context);
-    return {
-      ...context,
-      breakpoint,
-      collapsedWidth: computed(() => valueToPx(collapsedWidth.value)),
-    };
-  };
-  const inject = () => {
-    return _inject<MenuContext>(MENU_CONTEXT_KEY, {
-      computedSelectedKeys: ref(''),
-      computedOpenKeys: ref([]),
-      levelIndent: ref(20),
-      computedCollapsed: ref(false),
-      accordion: ref(false),
-      autoOpen: ref(false),
-      tooltipProps: ref({}),
-      triggerProps: ref({}),
-      autoOpenSelected: ref(false),
-      mode: ref('vertical'),
-      theme: ref('light'),
-      popupMaxHeight: ref(),
-      autoScrollIntoView: ref(false),
-      scrollConfig: ref({}),
-      menuTreeNodes: ref([]),
-      menuTree: ref([]),
-      max: ref(10000),
-      menuItemWidths: ref([]),
-      emits: () => {},
-    });
-  };
+      emits('update:collapsed', val);
+    },
+    (val) => {
+      return val || (sider?.collapsed.value ?? false);
+    }
+  );
+  // 展开的key
+  const computedOpenKeys = useControlValue<string[]>(
+    openKeys,
+    defaultOpenKeys.value,
+    (val) => {
+      emits('update:openKeys', val);
+    }
+  );
+  // 解析子菜单弹层的高度限制。
+  const popupMaxHeight = computed(() => {
+    return getPopupMaxHeight(_popupMaxHeight.value);
+  });
+  // 处理树形结构
+  const slots = useSlots();
+  // 扁平化的树节点
+  const menuTreeNodes = computed(() => {
+    return flattenMenuTree(slots.default?.() || [], MENU_NODE_NAMES);
+  });
+  // 按顺序记录菜单项宽度，供横向溢出计算使用。
+  const menuItemWidths = ref<number[]>([]);
+  // 树节点
+  const menuTree = computed(() => buildMenuTree(menuTreeNodes.value));
+  // 菜单主题优先于侧边栏配置。
+  const theme = computed(() => {
+    return _theme.value || sider?.theme.value || 'light';
+  });
+  // 横向宽度检测
+  const { max } = useCalcMaxMenuItem({
+    menuRef,
+    menuItemWidths,
+    menuTree,
+    mode,
+  });
+
   return {
-    provide,
-    inject,
+    computedSelectedKeys,
+    computedOpenKeys,
+    computedCollapsed,
+    levelIndent,
+    accordion,
+    autoOpen,
+    triggerProps,
+    tooltipProps,
+    mode,
+    autoOpenSelected,
+    popupMaxHeight,
+    autoScrollIntoView,
+    scrollConfig,
+    theme,
+    menuTreeNodes,
+    menuTree,
+    max,
+    menuItemWidths,
+    emits,
+    breakpoint,
+    collapsedWidth: computed(() => valueToPx(collapsedWidth.value)),
+  };
+};
+
+// 共享菜单树的选择、展开和布局。
+export type MenuContext = ReturnType<typeof createMenuContext>;
+export const MENU_CONTEXT_KEY: InjectionKey<MenuContext> =
+  Symbol('menu-context');
+
+// 由 Menu 提供上下文，后代在缺少提供者时抛错。
+export default function useMenuContext() {
+  return {
+    provide(...args: Parameters<typeof createMenuContext>): MenuContext {
+      const context = createMenuContext(...args);
+      vueProvide(MENU_CONTEXT_KEY, context);
+      return context;
+    },
+    inject(): MenuContext {
+      const context = vueInject(MENU_CONTEXT_KEY);
+      if (!context) {
+        throw new Error('MenuContext is not provided');
+      }
+      return context;
+    },
   };
 }

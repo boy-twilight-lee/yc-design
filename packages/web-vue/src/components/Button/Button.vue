@@ -41,7 +41,8 @@
 <script lang="ts" setup>
 import { toRefs, computed } from 'vue';
 import { ButtonProps, ButtonEmits, ButtonSlots } from './type';
-import useContext from './hooks/useContext';
+import { getGlobalConfig, hasProvider } from '@shared/utils';
+import { useButtonContext, BUTTON_CONTEXT_KEY } from './hooks';
 import YcSpin from '@/components/Spin';
 defineOptions({
   name: 'Button',
@@ -61,8 +62,20 @@ const props = withDefaults(defineProps<ButtonProps>(), {
 });
 const emits = defineEmits<ButtonEmits>();
 const { loading, long } = toRefs(props);
-// 呼求注入
-const { size, disabled, type, status, shape } = useContext().inject(props);
+// 按钮自身配置优先，其次继承按钮组，独立按钮沿用全局尺寸。
+const group = hasProvider(BUTTON_CONTEXT_KEY)
+  ? useButtonContext().inject()
+  : undefined;
+const { size: globalSize } = getGlobalConfig(props);
+const size = computed(
+  () => props.size ?? group?.size.value ?? globalSize.value
+);
+const disabled = computed(
+  () => props.disabled ?? group?.disabled.value ?? false
+);
+const type = computed(() => props.type ?? group?.type.value ?? 'secondary');
+const status = computed(() => props.status ?? group?.status.value ?? 'normal');
+const shape = computed(() => props.shape ?? group?.shape.value ?? 'square');
 // class-name
 const className = computed(() => {
   return [

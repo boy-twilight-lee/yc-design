@@ -38,7 +38,7 @@
 
 <script lang="ts" setup>
 import { SubMenuProps, SubMenuSlots } from './type';
-import useContext from './hooks/useContext';
+import { useMenuContext } from './hooks';
 import { IconArrowDown } from '@shared/icons';
 import { ExpandTransition } from '@shared/components';
 import YcMenuItem from './MenuItem.vue';
@@ -55,7 +55,7 @@ withDefaults(defineProps<SubMenuProps>(), {
 });
 // 接收父级注入的属性
 const { mode, theme, computedOpenKeys, computedCollapsed } =
-  useContext().inject();
+  useMenuContext().inject();
 </script>
 
 <style lang="less">

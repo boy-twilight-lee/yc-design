@@ -90,7 +90,7 @@ import { computed } from 'vue';
 import { DescriptionsProps, DescriptionsSlots, DescData } from './type';
 import ReuseTd from './ReuseTd.vue';
 import ReuseItem from './ReuseItem.vue';
-import useContext from './hooks/useContext';
+import { useDescriptionsContext } from './hooks';
 defineOptions({
   name: 'Descriptions',
 });
@@ -112,7 +112,7 @@ const props = withDefaults(defineProps<DescriptionsProps>(), {
   tableLayout: 'auto',
 });
 // 注入
-const { column, size, data, layout } = useContext().provide(props);
+const { column, size, data, layout } = useDescriptionsContext().provide(props);
 // 行数
 const renderArr = computed(() => {
   let count = 0;

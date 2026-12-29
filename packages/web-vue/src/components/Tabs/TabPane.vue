@@ -13,7 +13,7 @@
 import { computed } from 'vue';
 import { TabPaneProps, TabPaneSlots } from './type';
 import { isUndefined } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useTabsContext } from './hooks';
 defineOptions({
   name: 'TabPane',
 });
@@ -27,7 +27,7 @@ const props = withDefaults(defineProps<TabPaneProps>(), {
 });
 // 接收注入
 const { computedActiveKey, destoryOnHide: _destoryOnHide } =
-  useContext().inject();
+  useTabsContext().inject();
 const destoryOnHide = computed(() => {
   return !isUndefined(props.destoryOnHide)
     ? props.destoryOnHide

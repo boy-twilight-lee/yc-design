@@ -44,7 +44,7 @@
 import { watch, onBeforeUnmount, ref } from 'vue';
 import { isObject } from '@shared/utils';
 import { CarouselProps, CarouselEmits, CarouselSlots } from './type';
-import useContext from './hooks/useContext';
+import { useCarouselContext } from './hooks';
 import CarouselArrow from './CarouselArrow.vue';
 import CarouselIndicator from './CarouselIndicator.vue';
 defineOptions({
@@ -69,7 +69,7 @@ const props = withDefaults(defineProps<CarouselProps>(), {
 const emits = defineEmits<CarouselEmits>();
 // 注入
 const { slideTo, computedCurrent, autoPlay, carouselItems, direction } =
-  useContext().provide(props, emits);
+  useCarouselContext().provide(props, emits);
 // 自动播放的timer
 const autoPlayTimer = ref<number>(0);
 // 处理停止自动播放

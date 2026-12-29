@@ -99,7 +99,7 @@
 import { ref, toRefs, computed } from 'vue';
 import { TransferItem, TransferItemValue } from './type';
 import { IconDelete, IconClose, IconSearch } from '@shared/icons';
-import useContext from './hooks/useContext';
+import { useTransferContext } from './hooks';
 import YcCheckbox from '@/components/Checkbox';
 import YcScrollbar from '@/components/Scrollbar';
 import YcInput from '@/components/Input';
@@ -127,7 +127,7 @@ const {
   targetInputSearchProps,
   title: _title,
   emits,
-} = useContext().inject();
+} = useTransferContext().inject();
 // 搜索关键词
 const keywords = ref<string>('');
 // 当前的data

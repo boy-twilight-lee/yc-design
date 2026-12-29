@@ -43,7 +43,7 @@
 import { IndicatorType, IndicatorPosition } from './type';
 import { ClassName, EventTrigger } from '@shared/type';
 import { valueToPx } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useCarouselContext } from './hooks';
 defineProps<{
   trigger: EventTrigger;
   indicatorType: IndicatorType;
@@ -54,7 +54,7 @@ defineEmits<{
   (e: 'change', index: number): void;
 }>();
 // 接收注入
-const { length, computedCurrent } = useContext().inject();
+const { length, computedCurrent } = useCarouselContext().inject();
 </script>
 
 <style lang="less">

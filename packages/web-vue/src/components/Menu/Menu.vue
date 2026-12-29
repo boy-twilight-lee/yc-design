@@ -38,7 +38,7 @@ import { ref, CSSProperties } from 'vue';
 import { MenuProps, MenuEmits, MenuSlots } from './type';
 import { mediaQueryHandler } from '@shared/utils';
 import { IconMenuFold, IconMenuUnfold } from '@shared/icons';
-import useContext from './hooks/useContext';
+import { useMenuContext } from './hooks';
 import MenuEllipsis from './MenuEllipsis.vue';
 defineOptions({
   name: 'Menu',
@@ -75,7 +75,7 @@ const emits = defineEmits<MenuEmits>();
 const menuRef = ref<HTMLDivElement>();
 // 注入数据
 const { computedCollapsed, collapsedWidth, breakpoint, menuTree, max, theme } =
-  useContext().provide(props, emits, menuRef);
+  useMenuContext().provide(props, emits, menuRef);
 // 处理点击
 const handleClick = () => {
   const value = !computedCollapsed.value;

@@ -20,7 +20,7 @@
 <script lang="ts" setup>
 import { ref, computed, watch, toRefs } from 'vue';
 import { useControlValue } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useSliderContext } from './hooks';
 import useSliderDraggable, { PositionData } from './hooks/useSliderDraggable';
 import YcTooltip from '@/components/Tooltip';
 const props = defineProps<{
@@ -47,7 +47,7 @@ const {
   formatTooltip,
   normalizeValue,
   denormalizeValue,
-} = useContext().inject();
+} = useSliderContext().inject();
 // 计算值
 const computedValue = computed({
   get() {

@@ -36,10 +36,10 @@ import { IconArrowRight, IconLoading } from '@shared/icons';
 import { isFunction } from '@shared/utils';
 import YcCheckbox from '@/components/Checkbox';
 import {
-  default as useContext,
+  useCascaderContext,
   getLeafNodes,
   findOptionByValueAndLevel,
-} from './hooks/useContext';
+} from './hooks';
 const props = withDefaults(defineProps<CascaderOptionProps>(), {
   label: '',
   value: '',
@@ -71,7 +71,7 @@ const {
   getValueKey,
   blur,
   loadMore,
-} = useContext().inject();
+} = useCascaderContext().inject();
 // 加载中
 const loading = ref<boolean>(false);
 // 是否显示箭头

@@ -40,21 +40,15 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, toRefs, StyleValue } from 'vue';
+import { toRefs, StyleValue } from 'vue';
 import {
   ScrollbarProps,
   ScrollbarEmits,
   ScrollbarSlots,
   ScrollbarExpose,
 } from './type';
-import {
-  isHorizontallyScrollable,
-  isVerticallyScrollable,
-  useElementSize,
-  useResizeObserver,
-} from '@shared/utils';
+import { useScrollbarContext } from './hooks';
 import ScrollbarTrack from './ScrollbarTrack.vue';
-import useContext from './hooks/useContext';
 defineOptions({
   name: 'Scrollbar',
   inheritAttrs: false,
@@ -76,91 +70,23 @@ const props = withDefaults(defineProps<ScrollbarProps>(), {
 const emits = defineEmits<ScrollbarEmits>();
 // 解构属性
 const { type, thumbStyle } = toRefs(props);
-// contentRef
-const contentRef = ref<HTMLElement>();
-// scrollRef
-const scrollRef = ref<HTMLDivElement>();
-// 获取内容的高度
-const contentWidth = ref(0);
-const contentHeight = ref(0);
-useResizeObserver(contentRef, () => {
-  const { offsetWidth, offsetHeight } = contentRef.value as HTMLDivElement;
-  contentWidth.value = offsetWidth;
-  contentHeight.value = offsetHeight;
-});
-// 轨道的信息
-const trackWidth = ref<number>(0);
-const trackHeight = ref<number>(0);
-// 获取滚动的高度
-const { width: scrollWidth, height: scrollHeight } = useElementSize(
+// 容器和两条轨道共用尺寸测量结果及滑块位置。
+const {
+  contentRef,
   scrollRef,
-  undefined,
-  {
-    box: 'border-box',
-  }
-);
-// 计算top
-const curTop = ref<number>(0);
-//计算left
-const curLeft = ref<number>(0);
-// 是否有纵向滚动条
-const hasVerticalBar = computed(() => {
-  if (!scrollRef.value) return false;
-  return (
-    contentHeight.value > scrollHeight.value &&
-    isVerticallyScrollable(scrollRef.value)
-  );
-});
-// 是否有很想滚动条
-const hashorizontalBar = computed(() => {
-  if (!scrollRef.value) return false;
-  return (
-    contentWidth.value > scrollWidth.value &&
-    isHorizontallyScrollable(scrollRef.value)
-  );
-});
-// 计算滚动条高度
-const thumbHeight = computed(() => {
-  if (!hasVerticalBar.value) return 0;
-  const height = +(
-    (scrollHeight.value * scrollHeight.value) /
-    contentHeight.value
-  ).toFixed(0);
-  return height <= 20 ? 20 : height;
-});
-// 计算滚动条宽度
-const thumbWidth = computed(() => {
-  if (!hashorizontalBar.value) return 0;
-  const width = +(
-    (scrollWidth.value * scrollWidth.value) /
-    contentWidth.value
-  ).toFixed(0);
-  return width <= 20 ? 20 : width;
-});
-// 可移动的top
-const movableTop = computed(() => {
-  // 横向track的宽度
-  const track = hashorizontalBar.value ? trackHeight.value : 0;
-  return scrollHeight.value - thumbHeight.value - track;
-});
-// 可移动的left
-const movableLeft = computed(() => {
-  // 纵向track的宽度
-  const track = hasVerticalBar.value ? trackWidth.value : 0;
-  return scrollWidth.value - thumbWidth.value - track;
-});
-// 提供数据
-useContext().provide({
+  contentWidth,
+  contentHeight,
+  scrollWidth,
+  scrollHeight,
+  trackWidth,
+  trackHeight,
+  hasVerticalBar,
+  hashorizontalBar,
   curLeft,
   curTop,
   movableLeft,
   movableTop,
-  thumbHeight,
-  thumbWidth,
-  scrollRef,
-  thumbStyle,
-  isDragging: ref<boolean>(false),
-});
+} = useScrollbarContext().provide(thumbStyle);
 // 处理容器滚动
 const handleScroll = (e: Event) => {
   const { scrollTop, scrollLeft } = e.target as HTMLDivElement;

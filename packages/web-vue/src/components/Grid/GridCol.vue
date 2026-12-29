@@ -15,7 +15,7 @@
 import { toRefs, computed, CSSProperties } from 'vue';
 import { GridColProps, GridColSlots } from './type';
 import { getBreakpointValue, valueToPx, isString } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useGridContext } from './hooks';
 defineOptions({
   name: 'Col',
 });
@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<GridColProps>(), {
 });
 const { span, order, offset, flex } = toRefs(props);
 // 接收注入属性
-const { gutter, div, breakpoint } = useContext().inject();
+const { gutter, div, breakpoint } = useGridContext().inject();
 // col-style
 const style = computed(() => {
   const curFlex = getBreakpointValue(breakpoint.value, flex.value as string);

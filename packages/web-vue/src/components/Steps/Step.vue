@@ -65,7 +65,7 @@
 import { toRefs, computed } from 'vue';
 import { StepProps, StepSlots } from './type';
 import { IconCheck, IconClose } from '@shared/icons';
-import useContext from './hooks/useContext';
+import { useStepsContext } from './hooks';
 defineOptions({
   name: 'Step',
 });
@@ -79,19 +79,19 @@ const props = withDefaults(defineProps<StepProps>(), {
 const { disabled } = toRefs(props);
 // 接收注入
 const {
-  curStep,
+  collectStep,
   stepMap,
   computedCurrent,
   type,
   changeable,
-  status,
-  nextStatus,
   direction,
   labelPlacement,
   lineLess: _lineLess,
   small: _small,
   emits,
-} = useContext().inject(props);
+} = useStepsContext().inject();
+// 在当前步骤的生命周期内维护序号和相邻状态。
+const { curStep, status, nextStatus } = collectStep(props);
 // small
 const small = computed(() => {
   return type.value != 'dot' ? _small.value : false;

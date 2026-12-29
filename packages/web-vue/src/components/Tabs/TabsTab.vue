@@ -38,7 +38,7 @@
 
 <script lang="ts" setup>
 import { toRefs, onMounted } from 'vue';
-import { default as useContext, PaneNode } from './hooks/useContext';
+import { useTabsContext, PaneNode } from './hooks';
 import { isUndefined } from '@shared/utils';
 import TabButton from './TabButton.vue';
 const props = defineProps<{
@@ -59,7 +59,7 @@ const {
   headerPadding,
   size,
   emits,
-} = useContext().inject();
+} = useTabsContext().inject();
 // 渲染title
 const renderTitle = (node: PaneNode) => {
   const { slots, title } = node;

@@ -19,7 +19,7 @@
 <script lang="ts" setup>
 import { MenuItemGroupProps, MenuItemGroupSlots } from './type';
 import { valueToPx } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useMenuContext } from './hooks';
 defineOptions({
   name: 'MenuItemGroup',
 });
@@ -28,7 +28,7 @@ withDefaults(defineProps<MenuItemGroupProps>(), {
   title: '',
 });
 // 接收menu注入
-const { levelIndent, theme } = useContext().inject();
+const { levelIndent, theme } = useMenuContext().inject();
 </script>
 
 <style lang="less">

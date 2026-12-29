@@ -7,7 +7,7 @@ import {
   isFunction,
   isString,
 } from '@shared/utils';
-import useContext from './useContext';
+import useUploadContext from './useContext';
 
 export default function useUpload(
   uploadRef: Ref<HTMLDivElement | undefined>,
@@ -17,9 +17,9 @@ export default function useUpload(
   // 获取上下文
   let context;
   if (_props && _emits) {
-    context = useContext().provide(_props, _emits);
+    context = useUploadContext().provide(_props, _emits);
   } else {
-    context = useContext().inject();
+    context = useUploadContext().inject();
   }
   const {
     computedFileList,

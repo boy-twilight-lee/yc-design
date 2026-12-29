@@ -1,8 +1,12 @@
 import { nextTick, Ref, ref, toRefs, computed, watch, watchEffect } from 'vue';
 import { TriggerEmits, TriggerType } from '../type';
 import { RecordType } from '@shared/type';
-import { default as useContext, TriggerProps } from './useContext';
+import useTriggerContext, {
+  TRIGGER_CONTEXT_KEY,
+  TriggerProps,
+} from './useContext';
 import {
+  hasProvider,
   unrefElement,
   useEventListener,
   onClickOutside,
@@ -53,9 +57,12 @@ export default (params: {
       emits('popup-visible-change', val);
     }
   );
-  // 处理嵌套
+  // 最外层创建弹层组，嵌套实例只注册当前层的交互。
+  const { registerTrigger } = hasProvider(TRIGGER_CONTEXT_KEY)
+    ? useTriggerContext().inject()
+    : useTriggerContext().provide();
   const { timeout, mosueLeaveHandler, mouseEnterHandler, clickOutsideHandler } =
-    useContext({
+    registerTrigger({
       trigger: trigger.value,
       mouseEnterDelay,
       computedVisible,

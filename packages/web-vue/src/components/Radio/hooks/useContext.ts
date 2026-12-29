@@ -1,89 +1,82 @@
 import {
-  ref,
   toRefs,
-  Ref,
   computed,
-  provide as _provide,
-  inject as _inject,
+  InjectionKey,
+  provide as vueProvide,
+  inject as vueInject,
 } from 'vue';
 import {
   RadioGroupProps as _RadioGroupProps,
-  RadioType,
   RadioGroupEmits,
   RadioValue,
   RadioOption,
 } from '../type';
-import { Size, Required, RecordType } from '@shared/type';
+import { Required, RecordType } from '@shared/type';
 import { isObject, useControlValue, getGlobalConfig } from '@shared/utils';
 
-const RADIO_CONTEXT_KEY = 'radio-context';
-type RadioContext = {
-  computedValue: Ref<RadioValue | undefined>;
-  type: Ref<RadioType>;
-  disabled: Ref<boolean>;
-  size: Ref<Size>;
-  hasGroup: Ref<boolean>;
-  emits: RadioGroupEmits;
-};
 type RadioGroupProps = Required<_RadioGroupProps>;
 
-export default function useRadioContext() {
-  const provide = (props: RecordType, emits: RadioGroupEmits) => {
-    const {
-      modelValue,
-      defaultValue,
-      disabled,
-      type,
-      options: _options,
-    } = toRefs(props as RadioGroupProps);
-    // 获取全局配置
-    const { size } = getGlobalConfig(props);
-    // 受控值
-    const computedValue = useControlValue<RadioValue>(
-      modelValue,
-      defaultValue.value,
-      (val) => {
-        emits('update:modelValue', val);
-        emits('change', val);
-      }
-    );
-    // options
-    const options = computed(() => {
-      return _options.value.map((item: RadioOption) => {
-        return isObject(item)
-          ? item
-          : {
-              label: item,
-              value: item,
-            };
-      }) as RecordType[];
-    });
-    // 提供给子组件
-    _provide<RadioContext>(RADIO_CONTEXT_KEY, {
-      computedValue,
-      type,
-      disabled,
-      size,
-      hasGroup: ref(true),
-      emits,
-    });
-    return {
-      options,
-    };
-  };
-  const inject = () => {
-    // 接收的值
-    return _inject<RadioContext>(RADIO_CONTEXT_KEY, {
-      computedValue: ref(undefined),
-      disabled: ref(false),
-      type: ref('radio'),
-      size: ref('medium'),
-      hasGroup: ref(false),
-      emits: () => {},
-    });
-  };
+// 初始化单选框组的选项和选中值。
+const createRadioContext = (props: RecordType, emits: RadioGroupEmits) => {
+  const {
+    modelValue,
+    defaultValue,
+    disabled,
+    type,
+    options: _options,
+  } = toRefs(props as RadioGroupProps);
+  // 获取全局配置
+  const { size } = getGlobalConfig(props);
+  // 受控值
+  const computedValue = useControlValue<RadioValue>(
+    modelValue,
+    defaultValue.value,
+    (val) => {
+      emits('update:modelValue', val);
+      emits('change', val);
+    }
+  );
+  // 将外部选项转换为子项使用的结构。
+  const options = computed(() => {
+    return _options.value.map((item: RadioOption) => {
+      return isObject(item)
+        ? item
+        : {
+            label: item,
+            value: item,
+          };
+    }) as RecordType[];
+  });
+
   return {
-    provide,
-    inject,
+    computedValue,
+    type,
+    disabled,
+    size,
+    emits,
+    options,
+  };
+};
+
+// 共享单选框组的选项和选中值。
+export type RadioContext = ReturnType<typeof createRadioContext>;
+export const RADIO_CONTEXT_KEY: InjectionKey<RadioContext> =
+  Symbol('radio-context');
+
+// 由 RadioGroup 提供上下文，后代在缺少提供者时抛错。
+export default function useRadioContext() {
+  return {
+    provide(...args: Parameters<typeof createRadioContext>): RadioContext {
+      const context = createRadioContext(...args);
+      vueProvide(RADIO_CONTEXT_KEY, context);
+      return context;
+    },
+    inject(): RadioContext {
+      const context = vueInject(RADIO_CONTEXT_KEY);
+      if (!context) {
+        throw new Error('RadioContext is not provided');
+      }
+      return context;
+    },
   };
 }

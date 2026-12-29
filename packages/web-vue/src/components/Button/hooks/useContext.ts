@@ -1,71 +1,48 @@
 import {
-  ref,
   toRefs,
-  Ref,
-  computed,
-  provide as _provide,
-  inject as _inject,
+  InjectionKey,
+  provide as vueProvide,
+  inject as vueInject,
 } from 'vue';
-import {
-  ButtonType,
-  ButtonProps as _ButtonProps,
-  ButtonGroupProps as _ButtonGroupProps,
-} from '../type';
-import { Size, Shape, Status, Required, RecordType } from '@shared/type';
+import { ButtonGroupProps as _ButtonGroupProps } from '../type';
+import { Required, RecordType } from '@shared/type';
 import { getGlobalConfig } from '@shared/utils';
 
-const BUTTON_CONTEXT_KEY = 'button-context';
-type ButtonContext = {
-  type: Ref<ButtonType>;
-  status: Ref<Status>;
-  size?: Ref<Size>;
-  shape: Ref<Shape>;
-  disabled: Ref<boolean>;
-};
-type ButtonProps = Required<_ButtonProps>;
 type ButtonGroupProps = Required<_ButtonGroupProps>;
 
-export default function useButtonContext() {
-  const provide = (props: RecordType) => {
-    const { type, status, shape, disabled } = toRefs(props as ButtonGroupProps);
-    const { size } = getGlobalConfig(props);
-    _provide<ButtonContext>(BUTTON_CONTEXT_KEY, {
-      type,
-      status,
-      size,
-      shape,
-      disabled,
-    });
-  };
-  const inject = (props: RecordType) => {
-    const { size: globalSize } = getGlobalConfig(props);
-    const { type, status, shape, size, disabled } = toRefs(
-      props as ButtonProps
-    );
-    const {
-      type: _type,
-      status: _status,
-      shape: _shape,
-      disabled: _disabled,
-      size: _size,
-    } = _inject<ButtonContext>(BUTTON_CONTEXT_KEY, {
-      type: ref('secondary'),
-      status: ref('normal'),
-      shape: ref('square'),
-      disabled: ref(false),
-    });
-    return {
-      disabled: computed(() => disabled.value ?? _disabled.value),
-      type: computed(() => type.value ?? _type.value),
-      status: computed(() => status.value ?? _status.value),
-      shape: computed(() => shape.value ?? _shape.value),
-      size: computed(() => {
-        return size.value ?? _size?.value ?? globalSize.value;
-      }),
-    };
-  };
+// 初始化按钮组的外观和禁用状态。
+const createButtonContext = (props: RecordType) => {
+  const { type, status, shape, disabled } = toRefs(props as ButtonGroupProps);
+  const { size } = getGlobalConfig(props);
+
   return {
-    provide,
-    inject,
+    type,
+    status,
+    size,
+    shape,
+    disabled,
+  };
+};
+
+// 共享按钮组的外观和禁用状态。
+export type ButtonContext = ReturnType<typeof createButtonContext>;
+export const BUTTON_CONTEXT_KEY: InjectionKey<ButtonContext> =
+  Symbol('button-context');
+
+// 由 ButtonGroup 提供上下文，后代在缺少提供者时抛错。
+export default function useButtonContext() {
+  return {
+    provide(...args: Parameters<typeof createButtonContext>): ButtonContext {
+      const context = createButtonContext(...args);
+      vueProvide(BUTTON_CONTEXT_KEY, context);
+      return context;
+    },
+    inject(): ButtonContext {
+      const context = vueInject(BUTTON_CONTEXT_KEY);
+      if (!context) {
+        throw new Error('ButtonContext is not provided');
+      }
+      return context;
+    },
   };
 }

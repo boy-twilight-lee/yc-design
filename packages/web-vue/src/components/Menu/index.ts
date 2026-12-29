@@ -9,6 +9,7 @@ export type MenuItemInstance = InstanceType<typeof _MenuItem>;
 export type SubMenuInstance = InstanceType<typeof _SubMenu>;
 export type MenuItemGroupInstance = InstanceType<typeof _MenuItemGroup>;
 export * from './type';
+export { useMenuContext, MENU_CONTEXT_KEY } from './hooks';
 
 const Menu = Object.assign(_Menu, {
   item: _MenuItem,

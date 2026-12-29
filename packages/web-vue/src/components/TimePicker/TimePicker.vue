@@ -113,7 +113,7 @@
 import { ref } from 'vue';
 import { TimePickerProps, TimePickerEmits, TimePickerSlots } from './type';
 import { getGlobalConfig, isArray, Dayjs } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useTimePickerContext } from './hooks';
 import { IconButton } from '@shared/components';
 import { IconTime } from '@shared/icons';
 import TimePickerPanel from './TimePickerPanel.vue';
@@ -177,7 +177,7 @@ const {
   handleClear,
   handleOpen,
   handleClickOutSide,
-} = useContext().provide(props, emits);
+} = useTimePickerContext().provide(props, emits);
 // panelRef
 const panelRef = ref<InstanceType<typeof TimePickerPanel>>();
 // 暴露的方法

@@ -8,7 +8,7 @@
 import { toRefs, computed, CSSProperties } from 'vue';
 import { GridItemProps, GridItemSlots } from './type';
 import { getBreakpointValue, valueToPx } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useGridContext } from './hooks';
 defineOptions({
   name: 'GridItem',
 });
@@ -28,7 +28,7 @@ const {
   spanMap,
   breakpoint,
   collectSpan,
-} = useContext().inject();
+} = useGridContext().inject();
 // offset
 const offset = computed(() => {
   return getBreakpointValue(breakpoint.value, _offset.value) as number;

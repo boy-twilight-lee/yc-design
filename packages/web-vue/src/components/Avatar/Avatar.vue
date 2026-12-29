@@ -53,8 +53,8 @@
 import { ref, computed, watchEffect } from 'vue';
 import { AvatarProps, AvatarSlots, AvatarEmits } from './type';
 import { IconImageClose } from '@shared/icons';
-import { valueToPx, useResizeObserver } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { hasProvider, valueToPx, useResizeObserver } from '@shared/utils';
+import { useAvatarContext, AVATAR_CONTEXT_KEY } from './hooks';
 defineOptions({
   name: 'Avatar',
 });
@@ -71,8 +71,15 @@ const props = withDefaults(defineProps<AvatarProps>(), {
   objectFit: 'cover',
 });
 const emits = defineEmits<AvatarEmits>();
-// 接收注入
-const { size, autoFixFontSize, shape } = useContext().inject(props);
+// 头像可单独使用，显式属性优先于头像组的配置。
+const group = hasProvider(AVATAR_CONTEXT_KEY)
+  ? useAvatarContext().inject()
+  : undefined;
+const size = computed(() => props.size ?? group?.size.value ?? 40);
+const shape = computed(() => props.shape ?? group?.shape.value ?? 'round');
+const autoFixFontSize = computed(
+  () => props.autoFixFontSize ?? group?.autoFixFontSize.value ?? true
+);
 // 是否加载错误
 const isLoadError = ref<boolean>(false);
 // scale

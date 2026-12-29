@@ -47,7 +47,7 @@
 import { StyleValue } from 'vue';
 import { COLOR_PICKER_PRESET_COLORS } from '@shared/constants';
 import { ColorPickerProps, ColorPickerEmits } from './type';
-import useContext from './hooks/useContext';
+import { useColorPickerContext } from './hooks';
 import ColorPanel from './ColorPanel.vue';
 import YcTrigger from '@/components/Trigger';
 defineOptions({
@@ -72,7 +72,7 @@ const props = withDefaults(defineProps<ColorPickerProps>(), {
 });
 const emits = defineEmits<ColorPickerEmits>();
 // 注入
-const { popupVisible, computedColor, size } = useContext().provide(
+const { popupVisible, computedColor, size } = useColorPickerContext().provide(
   props,
   emits
 );

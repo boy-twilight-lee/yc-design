@@ -20,13 +20,13 @@
 </template>
 
 <script lang="ts" setup>
-import useContext from './hooks/useContext';
+import { useUploadContext } from './hooks';
 import { IconPlus } from '@shared/icons';
 import { useI18n } from '@shared/utils';
 defineProps<{
   isOverDropZone: boolean;
 }>();
-const { tip, disabled } = useContext().inject();
+const { tip, disabled } = useUploadContext().inject();
 // 国际化
 const { t } = useI18n();
 </script>

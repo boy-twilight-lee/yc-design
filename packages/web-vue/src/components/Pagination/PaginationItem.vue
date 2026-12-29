@@ -26,7 +26,7 @@
 <script lang="ts" setup>
 import { toRefs, computed } from 'vue';
 import { IconArrowRight, IconMore } from '@shared/icons';
-import useContext from './hooks/useContext';
+import { usePaginationContext } from './hooks';
 const props = withDefaults(
   defineProps<{
     type: 'item' | 'pre' | 'next' | 'more-right' | 'more-left' | string;
@@ -45,7 +45,7 @@ const {
   activePageItemStyle,
   bufferSize,
   disabled: _disabled,
-} = useContext().inject();
+} = usePaginationContext().inject();
 const active = computed(() => {
   return type.value == 'item' ? computedCurrent.value == page.value : false;
 });

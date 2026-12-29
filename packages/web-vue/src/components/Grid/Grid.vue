@@ -13,7 +13,7 @@
 <script lang="ts" setup>
 import { GridProps, GridSlots } from './type';
 import { mediaQueryHandler, valueToPx } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useGridContext } from './hooks';
 defineOptions({
   name: 'Grid',
 });
@@ -26,7 +26,7 @@ const props = withDefaults(defineProps<GridProps>(), {
   collapsedRows: 1,
 });
 // 注入
-const { breakpoint, cols, rowGap, colGap } = useContext().provide(props);
+const { breakpoint, cols, rowGap, colGap } = useGridContext().provide(props);
 // 媒体查询管理器
 mediaQueryHandler((name) => {
   breakpoint.value = name;

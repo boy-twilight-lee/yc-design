@@ -34,7 +34,7 @@
 <script lang="ts" setup>
 import { CardMetaProps, CardMetaSlots } from './type';
 import { getSlotFunction } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useCardContext } from './hooks';
 defineOptions({
   name: 'CardMeta',
 });
@@ -44,7 +44,7 @@ withDefaults(defineProps<CardMetaProps>(), {
   description: '',
 });
 // 接收注入
-const { slots: injectSlots } = useContext().inject();
+const { slots: injectSlots } = useCardContext().inject();
 </script>
 
 <style lang="less">

@@ -66,9 +66,9 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs } from 'vue';
+import { computed, toRefs } from 'vue';
 import { CollapseItemProps, CollapseItemSlots } from './type';
-import useContext from './hooks/useContext';
+import { useCollapseContext } from './hooks';
 import { IconRight } from '@shared/icons';
 import { IconButton, ExpandTransition } from '@shared/components';
 defineOptions({
@@ -89,9 +89,16 @@ const {
   computedActiveKey,
   accordion,
   expandIconPosition,
-  showExpandIcon,
-  destroyOnHide,
-} = useContext().inject(props);
+  showExpandIcon: groupShowExpandIcon,
+  destroyOnHide: groupDestroyOnHide,
+} = useCollapseContext().inject();
+// 单项可覆盖面板的图标显示和收起销毁策略。
+const showExpandIcon = computed(
+  () => props.showExpandIcon ?? groupShowExpandIcon.value
+);
+const destroyOnHide = computed(
+  () => props.destroyOnHide ?? groupDestroyOnHide.value
+);
 // 处理点击
 const handleClick = () => {
   if (disabled.value) return;

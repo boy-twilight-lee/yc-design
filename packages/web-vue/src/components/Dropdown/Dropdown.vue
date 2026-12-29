@@ -45,7 +45,7 @@ import {
   DropdownExpose,
 } from './type';
 import { isUndefined, isBoolean, valueToPx } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useDropdownContext } from './hooks';
 import { default as YcTrigger } from '@/components/Trigger';
 import YcScrollbar from '@/components/Scrollbar';
 defineOptions({
@@ -76,7 +76,7 @@ const {
   popupMaxHeight: _popupMaxHeight,
 } = toRefs(props);
 // 注入
-const { computedVisible } = useContext().provide(props, emits);
+const { computedVisible } = useDropdownContext().provide(props, emits);
 // 位置
 const position = computed(() => {
   return ['top', 'tl', 'tr', 'bottom', 'bl', 'br'].includes(_position.value)

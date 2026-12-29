@@ -54,7 +54,7 @@ import { toRefs, ref, computed, Ref } from 'vue';
 import { OptionProps, OptionSlots } from './type';
 import { RecordType } from '@shared/type';
 import { isUndefined, innerText, isFunction } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useSelectContext } from './hooks';
 import YcCheckbox from '@/components/Checkbox';
 defineOptions({
   name: 'Option',
@@ -80,7 +80,7 @@ const {
   getValue,
   emits,
   collectOption,
-} = useContext().inject();
+} = useSelectContext().inject();
 // contentRef
 const contentRef = ref<HTMLDivElement>();
 // optionsValue

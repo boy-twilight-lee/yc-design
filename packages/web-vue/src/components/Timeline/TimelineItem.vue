@@ -55,7 +55,7 @@
 
 <script lang="ts" setup>
 import { TimelineItemProps, TimelineItemSlots } from './type';
-import useContext from './hooks/useContext';
+import { useTimelineContext } from './hooks';
 defineOptions({
   name: 'TimelineItem',
 });
@@ -70,7 +70,7 @@ withDefaults(defineProps<TimelineItemProps>(), {
   isGhost: false,
 });
 // 注入数据
-const { direction, labelPosition, reverse } = useContext().inject();
+const { direction, labelPosition, reverse } = useTimelineContext().inject();
 </script>
 
 <style lang="less">

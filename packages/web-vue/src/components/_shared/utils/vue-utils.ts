@@ -1,6 +1,26 @@
-import { Comment, Fragment, Text, h, VNode, isVNode } from 'vue';
+import {
+  getCurrentInstance,
+  Comment,
+  Fragment,
+  Text,
+  h,
+  VNode,
+  isVNode,
+} from 'vue';
 import { RecordType, RenderContent } from '../type';
 import { isFunction, isObject } from './is';
+
+// 独立使用的组件仅在祖先提供了对应配置时才进入分组模式。
+// Vue 的 provides 通过原型链继承，需从父实例开始查找，排除自身提供的值。
+export const hasProvider = (key: symbol) => {
+  const instance = getCurrentInstance();
+  const parent = instance?.parent;
+  const provides =
+    parent && 'provides' in parent
+      ? parent.provides
+      : instance?.appContext.provides;
+  return isObject(provides) && key in provides;
+};
 
 // 获取renderFunction
 export const getSlotFunction = (param: RenderContent | VNode | undefined) => {

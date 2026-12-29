@@ -29,7 +29,7 @@
 import { ref, toRefs, computed, watch } from 'vue';
 import { useDraggable, useResizeObserver, valueToPx } from '@shared/utils';
 import { Direction } from '@shared/type';
-import useContext from './hooks/useContext';
+import { useScrollbarContext } from './hooks';
 const props = withDefaults(
   defineProps<{
     direction?: Direction;
@@ -54,7 +54,7 @@ const {
   curLeft,
   thumbStyle,
   isDragging: _isDragging,
-} = useContext().inject();
+} = useScrollbarContext().inject();
 // 是否是垂直
 const isVertical = computed(() => direction.value == 'vertical');
 // thumbStyle

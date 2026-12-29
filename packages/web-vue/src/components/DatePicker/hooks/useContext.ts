@@ -1,59 +1,63 @@
 import {
-  provide as _provide,
-  inject as _inject,
+  InjectionKey,
+  provide as vueProvide,
+  inject as vueInject,
   Ref,
-  ref,
   computed,
   toRefs,
 } from 'vue';
+import { BasePickerEmits, DatePickerValue } from '../type';
 import { RecordType } from '@shared/type';
-import { DatePickerValue } from '../type';
 
-const PICKER_INPUT_CONTEXT = 'date-picker-context';
-type PickerInputContext = {
-  props: RecordType;
-  computedVisible: Ref<boolean>;
-  formatValue: Ref<string>;
-  showClearBtn: Ref<boolean>;
-  onClear: () => void;
+// 初始化日期输入框的显示值和清除动作。
+const createPickerInputContext = (
+  input: {
+    computedValue: Ref<DatePickerValue | DatePickerValue[]>;
+    computedVisible: Ref<boolean>;
+    formatValue: Ref<string>;
+    emits: BasePickerEmits;
+  },
+  props: RecordType
+) => {
+  const { computedVisible, computedValue, formatValue, emits } = input;
+  const { allowClear, disabled } = toRefs(props);
+
+  return {
+    computedVisible,
+    formatValue,
+    props,
+    showClearBtn: computed(() => {
+      return !!computedValue.value && allowClear.value && !disabled.value;
+    }),
+    onClear: () => {
+      computedValue.value = '';
+      emits('clear');
+    },
+  };
 };
 
+// 共享日期输入框的显示值和清除动作。
+export type PickerInputContext = ReturnType<typeof createPickerInputContext>;
+const PICKER_INPUT_CONTEXT: InjectionKey<PickerInputContext> = Symbol(
+  'date-picker-context'
+);
+
+// 由 DatePicker 提供上下文，后代在缺少提供者时抛错。
 export default function usePickerInputContext() {
-  const provide = (
-    context: {
-      computedValue: Ref<DatePickerValue | DatePickerValue[]>;
-      computedVisible: Ref<boolean>;
-      formatValue: Ref<string>;
-      emits: (...args: any) => void;
-    },
-    props: RecordType
-  ) => {
-    const { computedVisible, computedValue, formatValue, emits } = context;
-    const { allowClear, disabled } = toRefs(props);
-    _provide<PickerInputContext>(PICKER_INPUT_CONTEXT, {
-      computedVisible,
-      formatValue,
-      props,
-      showClearBtn: computed(() => {
-        return !!computedValue.value && allowClear.value && !disabled.value;
-      }),
-      onClear: () => {
-        computedValue.value = '';
-        emits('clear');
-      },
-    });
-  };
-  const inject = () => {
-    return _inject<PickerInputContext>(PICKER_INPUT_CONTEXT, {
-      computedVisible: ref(false),
-      formatValue: ref(''),
-      showClearBtn: ref(false),
-      props: ref({}),
-      onClear: () => {},
-    });
-  };
   return {
-    provide,
-    inject,
+    provide(
+      ...args: Parameters<typeof createPickerInputContext>
+    ): PickerInputContext {
+      const context = createPickerInputContext(...args);
+      vueProvide(PICKER_INPUT_CONTEXT, context);
+      return context;
+    },
+    inject(): PickerInputContext {
+      const context = vueInject(PICKER_INPUT_CONTEXT);
+      if (!context) {
+        throw new Error('PickerInputContext is not provided');
+      }
+      return context;
+    },
   };
 }

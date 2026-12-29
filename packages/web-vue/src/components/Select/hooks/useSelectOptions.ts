@@ -47,23 +47,17 @@ export default (params: {
         };
       });
   });
-  // 渲染的option数组
-  const renderOptions = computed<SelectOption[]>(() => {
+  // 基础值在渲染前统一转换为对象，支持按自定义字段取值。
+  const renderOptions = computed<RecordType[]>(() => {
     return [
       ...provideOptions.value,
       ...createOptions.value,
       ...(showExtraOptions.value ? fallbackOptions.value : []),
     ].map((item) => {
-      let option = item;
-      if (!isObject(item)) {
-        option = {
-          label: item,
-          value: item,
-        };
-      }
+      const option = isObject(item) ? item : { label: item, value: item };
       return {
         id: nanoid(),
-        ...(option as RecordType),
+        ...option,
       };
     });
   });

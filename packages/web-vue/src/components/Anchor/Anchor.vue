@@ -18,7 +18,7 @@
 import { computed, onMounted, ref } from 'vue';
 import { AnchorProps, AnchorSlots } from './type';
 import { valueToPx } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useAnchorContext } from './hooks';
 defineOptions({
   name: 'Anchor',
 });
@@ -35,7 +35,7 @@ const listRef = ref<HTMLDivElement>();
 // listRef
 const linkRefs = ref<HTMLDivElement[]>([]);
 // 注入
-const { curHref, hrefs } = useContext().provide(props, listRef);
+const { curHref, hrefs } = useAnchorContext().provide(props, listRef);
 // 计算top
 const top = computed(() => {
   const curIndex = hrefs.value.findIndex((item) => item == curHref.value);

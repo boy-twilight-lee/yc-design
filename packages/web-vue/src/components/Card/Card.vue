@@ -54,7 +54,7 @@
 import { computed } from 'vue';
 import { CardProps, CardSlots } from './type';
 import { getGlobalConfig, findComponentsFromVnodes } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useCardContext } from './hooks';
 import YcSpin from '@/components/Spin';
 import CardGrid from './CardGrid.vue';
 import CardMeta from './CardMeta.vue';
@@ -79,7 +79,7 @@ const props = withDefaults(defineProps<CardProps>(), {
 // size
 const { size } = getGlobalConfig(props);
 // 注入
-useContext().provide();
+useCardContext().provide();
 // 计算node
 const nodes = computed(() => $slots.default?.() || []);
 // 是否有meta

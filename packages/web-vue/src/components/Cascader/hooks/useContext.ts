@@ -4,10 +4,10 @@ import {
   Ref,
   computed,
   useSlots,
-  Slots,
   watch,
-  provide as _provide,
-  inject as _inject,
+  InjectionKey,
+  provide as vueProvide,
+  inject as vueInject,
 } from 'vue';
 import {
   CascaderEmits,
@@ -16,41 +16,16 @@ import {
   CascaderOption,
   CascaderOptionValue,
   CascaderOptionProps,
-  LoadMore,
 } from '../type';
 import { InputInstance } from '@/components/Input';
-import { EventTrigger, RecordType, Required } from '@shared/type';
+import { RecordType, Required } from '@shared/type';
 import {
   isObject,
-  isArray,
   isBoolean,
   isFunction,
   useControlValue,
 } from '@shared/utils';
 
-const CASCADER_CONTEXT_KEY = 'cascader-context';
-type CascaderContext = {
-  computedValue: Ref<CascaderValue>;
-  computedInputValue: Ref<string>;
-  totalOptions: Ref<CascaderOption[]>;
-  options: Ref<CascaderOptionProps[]>;
-  searchOptions: Ref<CascaderOptionProps[]>;
-  curLevel: Ref<number>;
-  maxLevel: Ref<number>;
-  curPath: Ref<number[]>;
-  pathMode: Ref<boolean>;
-  multiple: Ref<boolean>;
-  loading: Ref<boolean>;
-  expandTrigger: Ref<EventTrigger>;
-  expandChild: Ref<boolean>;
-  slots: Slots;
-  blur: () => void;
-  getValueKey: (value: any) => string;
-  getOption: (
-    value: CascaderOptionValue | CascaderOptionValue[]
-  ) => CascaderOptionProps;
-  loadMore?: LoadMore;
-};
 type CascaderProps = Required<_CascaderProps>;
 // 增强option添加indexPath,valuePath,level,labelPath
 export const transformOptions = (
@@ -204,246 +179,237 @@ function transformField(
   });
 }
 
-export default function useCascaderContext() {
-  const provide = (
-    props: RecordType,
-    emits: CascaderEmits,
-    inputRef: Ref<InputInstance | undefined>
-  ) => {
-    const {
-      modelValue,
-      defaultValue,
-      inputValue,
-      defaultInputValue,
-      popupVisible,
-      defaultPopupVisible,
-      pathMode,
-      searchDelay,
-      multiple,
-      disabled,
-      allowClear,
-      allowSearch,
-      loading,
-      fieldNames,
-      valueKey,
-      expandTrigger,
-      expandChild,
-      searchOptionOnlyLabel,
-      options: _options,
-    } = toRefs(props as CascaderProps);
-    const { formatLabel, fallback, filterOption, loadMore } =
-      props as CascaderProps;
-    // 受控的值
-    const computedValue = useControlValue<CascaderValue>(
-      modelValue,
-      defaultValue.value,
-      (val) => {
-        emits('update:modelValue', val);
-        emits('change', val);
-      }
-    );
-    // 受控的输入
-    const computedInputValue = useControlValue<string>(
-      inputValue,
-      defaultInputValue.value,
-      (val) => {
-        emits('update:inputValue', val);
-        emits('input-value-change', val);
-      }
-    );
-    // 受控的可见性
-    const computedVisible = useControlValue<boolean>(
-      popupVisible,
-      defaultPopupVisible.value,
-      (val) => {
-        emits('update:popupVisible', val);
-        emits('popup-visible-change', val);
-      }
-    );
-    // 总的options
-    const totalOptions = ref<CascaderOption[]>([..._options.value]);
-    // options
-    const options = computed(() => {
-      // 转换fieldKeys
-      const keys = [
-        'label',
-        'value',
-        'render',
-        'disabled',
-        'tagProps',
-        'children',
-        'isLeaf',
-      ];
-      // 转换字段
-      const fieldKeys = Object.fromEntries(
-        keys.map((key) => [key, fieldNames.value?.[key] ?? key])
-      ) as Record<string, string>;
-      // 转换options
-      return flattenOptions(
-        transformOptions(transformField(totalOptions.value, fieldKeys))
-      );
-    });
-    // optionMap
-    const optionMap = computed(() => {
-      return Object.fromEntries([
-        ...options.value.map((item) => {
-          return [getValueKey(item.nodePath!.map((item) => item.value!)), item];
-        }),
-        ...options.value.map((item) => {
-          return [getValueKey(item), item];
-        }),
-      ]);
-    });
-    // 子叶option
-    const leafOptions = computed(() => {
-      return options.value.filter((option) => !option.children?.length);
-    });
-    // 搜索options
-    const searchOptions = computed(() => {
-      return leafOptions.value
-        .filter(
-          (item) =>
-            !isFunction(filterOption) ||
-            filterOption(computedInputValue.value, item)
-        )
-        .map((item) => {
-          return {
-            ...item,
-            label: searchOptionOnlyLabel.value
-              ? item.label
-              : item.nodePath?.map((item) => item.label).join(' / '),
-          };
-        });
-    });
-    // 选中的option
-    const selectOptions = computed(() => {
-      const value = multiple.value
-        ? computedValue.value
-        : [computedValue.value].map((item) => item);
-      return (value as CascaderOptionValue[][])
-        .map((v) => {
-          const option = getOption(v);
-          if (option) {
-            return {
-              ...option,
-              id: option.nodePath?.map((v1) => v1.index).join('-'),
-              label:
-                formatLabel?.(option.nodePath!) ??
-                option.nodePath?.map((v1) => v1.label).join(' / '),
-            };
-          }
-          if ((isBoolean(fallback) && fallback) || isFunction(fallback)) {
-            return {
-              id: getValueKey(v),
-              label: isFunction(fallback) ? fallback(v) : getValueKey(v),
-              value: getValueKey(v),
-            };
-          }
-          return null;
-        })
-        .filter((v) => v) as RecordType[];
-    });
-    // 当前的层级
-    const curLevel = ref<number>(1);
-    // 最大level
-    const maxLevel = computed(() => {
-      return Math.max(...leafOptions.value.map((item) => item.level!)) || 0;
-    });
-    // 当前的index
-    const curPath = ref<number[]>([]);
-    // 插槽
-    const slots = useSlots();
-    // 获取value
-    const getValue = (value: CascaderOptionValue) => {
-      return isObject(value) ? value[valueKey.value] : value;
-    };
-    // 获取valueKey
-    const getValueKey = (
-      value: CascaderOptionValue | CascaderOptionValue[]
-    ) => {
-      return isArray(value)
-        ? value.map((v) => getValue(v as CascaderOptionValue)).join(' / ')
-        : (getValue(value) as string);
-    };
-    // 获取option
-    const getOption = (value: CascaderOptionValue | CascaderOptionValue[]) => {
-      return optionMap.value[getValueKey(value)] as CascaderOptionProps;
-    };
-    // 失焦
-    function blur() {
-      inputRef.value?.blur();
+// 初始化级联选项、路径和搜索状态。
+const createCascaderContext = (
+  props: RecordType,
+  emits: CascaderEmits,
+  inputRef: Ref<InputInstance | undefined>
+) => {
+  const {
+    modelValue,
+    defaultValue,
+    inputValue,
+    defaultInputValue,
+    popupVisible,
+    defaultPopupVisible,
+    pathMode,
+    searchDelay,
+    multiple,
+    disabled,
+    allowClear,
+    allowSearch,
+    loading,
+    fieldNames,
+    valueKey,
+    expandTrigger,
+    expandChild,
+    searchOptionOnlyLabel,
+    options: _options,
+  } = toRefs(props as CascaderProps);
+  const { formatLabel, fallback, filterOption, loadMore } =
+    props as CascaderProps;
+  // 受控的值
+  const computedValue = useControlValue<CascaderValue>(
+    modelValue,
+    defaultValue.value,
+    (val) => {
+      emits('update:modelValue', val);
+      emits('change', val);
     }
-    // 查找options
-    watch(
-      _options,
-      () => {
-        totalOptions.value = _options.value;
-      },
-      {
-        deep: true,
-      }
+  );
+  // 受控的输入
+  const computedInputValue = useControlValue<string>(
+    inputValue,
+    defaultInputValue.value,
+    (val) => {
+      emits('update:inputValue', val);
+      emits('input-value-change', val);
+    }
+  );
+  // 受控的可见性
+  const computedVisible = useControlValue<boolean>(
+    popupVisible,
+    defaultPopupVisible.value,
+    (val) => {
+      emits('update:popupVisible', val);
+      emits('popup-visible-change', val);
+    }
+  );
+  // 总的options
+  const totalOptions = ref<CascaderOption[]>([..._options.value]);
+  // 将外部选项转换为子项使用的结构。
+  const options = computed(() => {
+    // 转换fieldKeys
+    const keys = [
+      'label',
+      'value',
+      'render',
+      'disabled',
+      'tagProps',
+      'children',
+      'isLeaf',
+    ];
+    // 转换字段
+    const fieldKeys = Object.fromEntries(
+      keys.map((key) => [key, fieldNames.value?.[key] ?? key])
+    ) as Record<string, string>;
+    // 转换options
+    return flattenOptions(
+      transformOptions(transformField(totalOptions.value, fieldKeys))
     );
-    // 上下文
-    const context = {
-      computedValue,
-      computedInputValue,
-      options,
-      totalOptions,
-      searchOptions,
-      curLevel,
-      maxLevel,
-      curPath,
-      expandTrigger,
-      expandChild,
-      pathMode,
-      multiple,
-      loading,
-      slots,
-      blur,
-      getValueKey,
-      getOption,
-      loadMore,
-    };
-    // 提供给子组件
-    _provide<CascaderContext>(CASCADER_CONTEXT_KEY, context);
-    return {
-      ...context,
-      computedVisible,
-      optionMap,
-      selectOptions,
-      disabled,
-      allowClear,
-      allowSearch,
-      searchDelay,
-      getValue,
-    };
+  });
+  // 同时按路径和单个选项值建立索引。
+  const optionMap = computed(() => {
+    return Object.fromEntries([
+      ...options.value.map((item) => {
+        return [getValueKey(item.nodePath!.map((item) => item.value!)), item];
+      }),
+      ...options.value.map((item) => {
+        return [getValueKey(item), item];
+      }),
+    ]);
+  });
+  // 子叶option
+  const leafOptions = computed(() => {
+    return options.value.filter((option) => !option.children?.length);
+  });
+  // 搜索options
+  const searchOptions = computed(() => {
+    return leafOptions.value
+      .filter(
+        (item) =>
+          !isFunction(filterOption) ||
+          filterOption(computedInputValue.value, item)
+      )
+      .map((item) => {
+        return {
+          ...item,
+          label: searchOptionOnlyLabel.value
+            ? item.label
+            : item.nodePath?.map((item) => item.label).join(' / '),
+        };
+      });
+  });
+  // 选中的option
+  const selectOptions = computed(() => {
+    const value = multiple.value
+      ? computedValue.value
+      : [computedValue.value].map((item) => item);
+    return (value as CascaderOptionValue[][])
+      .map((v) => {
+        const option = getOption(v);
+        if (option) {
+          return {
+            ...option,
+            id: option.nodePath?.map((v1) => v1.index).join('-'),
+            label:
+              formatLabel?.(option.nodePath!) ??
+              option.nodePath?.map((v1) => v1.label).join(' / '),
+          };
+        }
+        if ((isBoolean(fallback) && fallback) || isFunction(fallback)) {
+          return {
+            id: getValueKey(v),
+            label: isFunction(fallback) ? fallback(v) : getValueKey(v),
+            value: getValueKey(v),
+          };
+        }
+        return null;
+      })
+      .filter((v) => v) as RecordType[];
+  });
+  // 当前的层级
+  const curLevel = ref<number>(1);
+  // 最大level
+  const maxLevel = computed(() => {
+    return Math.max(...leafOptions.value.map((item) => item.level!)) || 0;
+  });
+  // 当前的index
+  const curPath = ref<number[]>([]);
+  // 插槽
+  const slots = useSlots();
+  // 节点的 value 可省略，对象值按配置的字段取键。
+  const getValue = (value: CascaderOption['value']) => {
+    return isObject(value) ? value[valueKey.value] : value;
   };
-  const inject = () => {
-    // 接收的值
-    return _inject<CascaderContext>(CASCADER_CONTEXT_KEY, {
-      computedValue: ref(''),
-      computedInputValue: ref(''),
-      options: ref([]),
-      totalOptions: ref([]),
-      searchOptions: ref([]),
-      expandTrigger: ref('click'),
-      expandChild: ref(false),
-      curLevel: ref(1),
-      maxLevel: ref(0),
-      curPath: ref([]),
-      pathMode: ref(false),
-      multiple: ref(false),
-      loading: ref(false),
-      slots: {},
-      blur: () => {},
-      getValueKey: () => '',
-      getOption: () => {
-        return {};
-      },
-    });
+  // 单个节点和完整路径沿用相同的取键规则。
+  const getValueKey = (
+    value: CascaderOption['value'] | CascaderOption['value'][]
+  ) => {
+    return Array.isArray(value)
+      ? value.map(getValue).join(' / ')
+      : (getValue(value) as string);
   };
+  // 获取option
+  const getOption = (value: CascaderOptionValue | CascaderOptionValue[]) => {
+    return optionMap.value[getValueKey(value)] as CascaderOptionProps;
+  };
+  // 失焦
+  function blur() {
+    inputRef.value?.blur();
+  }
+  // 外部选项变化时同步包含懒加载节点的候选列表。
+  watch(
+    _options,
+    () => {
+      totalOptions.value = _options.value;
+    },
+    {
+      deep: true,
+    }
+  );
+
   return {
-    provide,
-    inject,
+    computedValue,
+    computedInputValue,
+    options,
+    totalOptions,
+    searchOptions,
+    curLevel,
+    maxLevel,
+    curPath,
+    expandTrigger,
+    expandChild,
+    pathMode,
+    multiple,
+    loading,
+    slots,
+    blur,
+    getValueKey,
+    getOption,
+    loadMore,
+    computedVisible,
+    optionMap,
+    selectOptions,
+    disabled,
+    allowClear,
+    allowSearch,
+    searchDelay,
+    getValue,
+  };
+};
+
+// 共享级联选项、路径和搜索状态。
+export type CascaderContext = ReturnType<typeof createCascaderContext>;
+const CASCADER_CONTEXT_KEY: InjectionKey<CascaderContext> =
+  Symbol('cascader-context');
+
+// 由 Cascader 提供上下文，后代在缺少提供者时抛错。
+export default function useCascaderContext() {
+  return {
+    provide(
+      ...args: Parameters<typeof createCascaderContext>
+    ): CascaderContext {
+      const context = createCascaderContext(...args);
+      vueProvide(CASCADER_CONTEXT_KEY, context);
+      return context;
+    },
+    inject(): CascaderContext {
+      const context = vueInject(CASCADER_CONTEXT_KEY);
+      if (!context) {
+        throw new Error('CascaderContext is not provided');
+      }
+      return context;
+    },
   };
 }

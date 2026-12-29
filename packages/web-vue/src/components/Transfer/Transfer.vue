@@ -65,7 +65,7 @@
 
 <script lang="ts" setup>
 import { TransferProps, TransferEmits, TransferSlots } from './type';
-import useContext from './hooks/useContext';
+import { useTransferContext } from './hooks';
 import { IconArrowRight } from '@shared/icons';
 import TransferPanel from './TransferPanel.vue';
 import YcButton from '@/components/Button';
@@ -95,7 +95,7 @@ const props = withDefaults(defineProps<TransferProps>(), {
 const emits = defineEmits<TransferEmits>();
 // 注入数据
 const { computedValue, targetChecked, computedSelected, sourceChecked } =
-  useContext().provide(props, emits);
+  useTransferContext().provide(props, emits);
 // 处理添加
 const handleAdd = () => {
   const checked = [...sourceChecked.value];

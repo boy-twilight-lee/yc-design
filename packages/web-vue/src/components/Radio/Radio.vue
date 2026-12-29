@@ -39,8 +39,8 @@
 <script lang="ts" setup>
 import { toRefs, computed } from 'vue';
 import { RadioProps, RadioEmits, RadioSlots, RadioValue } from './type';
-import useContext from './hooks/useContext';
-import { useControlValue } from '@shared/utils';
+import { useRadioContext, RADIO_CONTEXT_KEY } from './hooks';
+import { hasProvider, useControlValue } from '@shared/utils';
 import { IconButton } from '@shared/components';
 defineOptions({
   name: 'Radio',
@@ -61,15 +61,11 @@ const {
   disabled,
   type,
 } = toRefs(props);
-// 接收注入
-const {
-  computedValue: _computedValue,
-  disabled: injectDisabled,
-  type: injectType,
-  size,
-  hasGroup,
-} = useContext().inject();
-// checkbox受控的值
+// 单选框组统一管理选中值和尺寸，独立单选框使用自身的受控值。
+const group = hasProvider(RADIO_CONTEXT_KEY)
+  ? useRadioContext().inject()
+  : undefined;
+const size = computed(() => group?.size.value ?? 'medium');
 const computedValue = useControlValue<RadioValue>(
   modelValue,
   defaultChecked.value,
@@ -79,23 +75,23 @@ const computedValue = useControlValue<RadioValue>(
 );
 // 用于显示的值
 const checked = computed(() => {
-  return hasGroup.value
-    ? _computedValue.value == radioValue.value
+  return group
+    ? group.computedValue.value == radioValue.value
     : computedValue.value;
 });
 // 计算的disabled
 const computedDisabled = computed(() => {
-  return injectDisabled.value || disabled.value;
+  return disabled.value || (group?.disabled.value ?? false);
 });
 // 计算的type
 const computedType = computed(() => {
-  return type.value ?? injectType.value;
+  return type.value ?? group?.type.value ?? 'radio';
 });
 // 处理check发生改变
 const handleChange = (e: Event) => {
   if (computedDisabled.value) return;
-  if (hasGroup.value) {
-    _computedValue.value = radioValue.value;
+  if (group) {
+    group.computedValue.value = radioValue.value;
   } else {
     computedValue.value = radioValue.value;
     emits('change', radioValue.value, e);

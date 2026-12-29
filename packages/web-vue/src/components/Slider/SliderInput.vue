@@ -12,7 +12,7 @@
 
 <script lang="ts" setup>
 import { toRefs, computed } from 'vue';
-import useContext from './hooks/useContext';
+import { useSliderContext } from './hooks';
 import YcInputNumber from '@/components/InputNumber';
 const props = defineProps<{
   type: 'start' | 'end';
@@ -27,7 +27,7 @@ const {
   endValue,
   tempStartValue,
   tempEndValue,
-} = useContext().inject();
+} = useSliderContext().inject();
 // 计算值
 const computedValue = computed({
   get() {

@@ -87,9 +87,14 @@
 <script lang="ts" setup>
 import { ref, toRefs, watch } from 'vue';
 import { ImageProps, ImageEmits, ImageSlots } from './type';
-import { useControlValue, valueToPx, useI18n } from '@shared/utils';
+import {
+  hasProvider,
+  useControlValue,
+  valueToPx,
+  useI18n,
+} from '@shared/utils';
 import { IconImageClose } from '@shared/icons';
-import useContext from './hooks/useContext';
+import { useImageContext, IMAGE_CONTEXT_KEY } from './hooks';
 import YcSpin from '@/components/Spin';
 import ImagePreview from './ImagePreview.vue';
 defineOptions({
@@ -113,8 +118,10 @@ const props = withDefaults(defineProps<ImageProps>(), {
 });
 const emits = defineEmits<ImageEmits>();
 const { src, preview, previewVisible, defaultPreviewVisible } = toRefs(props);
-//  接收注入
-const { hasGroupFather, handleClick: previewImage } = useContext().inject();
+// 预览组内的图片由组统一切换，独立图片使用自身的预览窗口。
+const group = hasProvider(IMAGE_CONTEXT_KEY)
+  ? useImageContext().inject()
+  : undefined;
 // 国际化
 const { t } = useI18n();
 // 图片预览可见性
@@ -142,8 +149,8 @@ const handleError = () => {
 };
 // 处理点击
 const handleClick = () => {
-  if (hasGroupFather.value) {
-    return previewImage(src.value);
+  if (group) {
+    return group.handleClick(src.value);
   }
   if (!preview.value) return;
   computedVisible.value = true;

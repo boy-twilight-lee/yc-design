@@ -104,7 +104,7 @@
 import { ref, computed, nextTick } from 'vue';
 import { TabsProps, TabsEmits, TabsSlots } from './type';
 import { findComponentsFromVnodes, valueToPx } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useTabsContext } from './hooks';
 import useTabsScroll from './hooks/useTabsScroll';
 import { IconPlus, IconArrowRight } from '@shared/icons';
 import TabPane from './TabPane.vue';
@@ -138,7 +138,7 @@ const emits = defineEmits<TabsEmits>();
 const listRef = ref<HTMLDivElement>();
 // 注入
 const { computedActiveKey, size, direction, autoSwitch, position } =
-  useContext().provide(props, emits, listRef);
+  useTabsContext().provide(props, emits, listRef);
 // tabPanes
 const tabPanes = computed(() =>
   findComponentsFromVnodes($slots.default?.() || [], TabPane.name as string)

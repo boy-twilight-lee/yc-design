@@ -20,7 +20,7 @@
 </template>
 
 <script lang="ts" setup>
-import useContext from './hooks/useContext';
+import { useCascaderContext } from './hooks';
 import { IconArrowDown } from '@shared/icons';
 import { IconButton } from '@shared/components';
 import YcSpin from '@/components/Spin';
@@ -34,7 +34,7 @@ defineEmits<{
   (e: 'clear'): void;
 }>();
 // 接收注入
-const { slots } = useContext().inject();
+const { slots } = useCascaderContext().inject();
 // 渲染icon
 const renderIcon = (name: string) => {
   return slots[name];

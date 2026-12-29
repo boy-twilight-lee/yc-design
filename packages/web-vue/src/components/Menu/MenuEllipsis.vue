@@ -45,7 +45,7 @@
 <script lang="ts" setup>
 import { computed } from 'vue';
 import { IconMore, IconArrowDown } from '@shared/icons';
-import { default as useContext, isMenuItemActive } from './hooks/useContext';
+import { useMenuContext, isMenuItemActive } from './hooks';
 import MenuPopOption from './MenuPopOption.vue';
 import { default as YcDropdown, DoptionValue } from '@/components/Dropdown';
 // 接收menu注入
@@ -57,7 +57,7 @@ const {
   menuTree,
   max,
   emits,
-} = useContext().inject();
+} = useMenuContext().inject();
 // submenu
 const submenus = computed(() => menuTree.value.slice(max.value));
 // 是否选中

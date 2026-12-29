@@ -1,92 +1,73 @@
 import {
-  ref,
   toRefs,
-  Ref,
   useSlots,
-  Slots,
-  provide as _provide,
-  inject as _inject,
-  computed,
+  InjectionKey,
+  provide as vueProvide,
+  inject as vueInject,
 } from 'vue';
 import {
-  CollapseItemProps as _CollapseItemProps,
   CollapseProps as _CollapseProps,
   CollapseEmits,
   CollapseValue,
-  ExpandIconPosition,
 } from '../type';
 import { RecordType, Required } from '@shared/type';
 import { useControlValue } from '@shared/utils';
 
-const COLLAPSE_CONTEXT_KEY = 'collapse-context';
-type CollapseContext = {
-  computedActiveKey: Ref<CollapseValue[]>;
-  accordion: Ref<boolean>;
-  expandIconPosition: Ref<ExpandIconPosition>;
-  showExpandIcon: Ref<boolean>;
-  destroyOnHide: Ref<boolean>;
-  slots: Slots;
-};
 type CollapseProps = Required<_CollapseProps>;
-type CollapseItemProps = Required<_CollapseItemProps>;
 
-export default function useCollapseContext() {
-  const provide = (props: RecordType, emits: CollapseEmits) => {
-    const {
-      activeKey,
-      defaultActiveKey,
-      accordion,
-      expandIconPosition,
-      showExpandIcon,
-      destroyOnHide,
-    } = toRefs(props as CollapseProps);
-    // 插槽对象
-    const slots = useSlots();
-    // 受控的key
-    const computedActiveKey = useControlValue<CollapseValue[]>(
-      activeKey,
-      defaultActiveKey.value,
-      (val) => {
-        emits('update:activekey', val);
-        emits('change', val);
-      }
-    );
-    _provide<CollapseContext>(COLLAPSE_CONTEXT_KEY, {
-      computedActiveKey,
-      accordion,
-      expandIconPosition,
-      showExpandIcon,
-      destroyOnHide,
-      slots,
-    });
-  };
-  const inject = (props: RecordType) => {
-    const { showExpandIcon, destroyOnHide } = toRefs(
-      props as CollapseItemProps
-    );
-    // 接收的值
-    const injection = _inject<CollapseContext>(COLLAPSE_CONTEXT_KEY, {
-      computedActiveKey: ref([]),
-      accordion: ref(false),
-      expandIconPosition: ref('left'),
-      showExpandIcon: ref(true),
-      destroyOnHide: ref(false),
-      slots: {},
-    });
-    const { showExpandIcon: _showExpandIcon, destroyOnHide: _destroyOnHide } =
-      injection;
-    return {
-      ...injection,
-      showExpandIcon: computed(() => {
-        return showExpandIcon.value ?? _showExpandIcon.value;
-      }),
-      destroyOnHide: computed(() => {
-        return destroyOnHide.value ?? _destroyOnHide.value;
-      }),
-    };
-  };
+// 初始化折叠面板的展开项和显示配置。
+const createCollapseContext = (props: RecordType, emits: CollapseEmits) => {
+  const {
+    activeKey,
+    defaultActiveKey,
+    accordion,
+    expandIconPosition,
+    showExpandIcon,
+    destroyOnHide,
+  } = toRefs(props as CollapseProps);
+  // 插槽对象
+  const slots = useSlots();
+  // 受控的key
+  const computedActiveKey = useControlValue<CollapseValue[]>(
+    activeKey,
+    defaultActiveKey.value,
+    (val) => {
+      emits('update:activekey', val);
+      emits('change', val);
+    }
+  );
+
   return {
-    provide,
-    inject,
+    computedActiveKey,
+    accordion,
+    expandIconPosition,
+    showExpandIcon,
+    destroyOnHide,
+    slots,
+  };
+};
+
+// 共享折叠面板的展开项和显示配置。
+export type CollapseContext = ReturnType<typeof createCollapseContext>;
+const COLLAPSE_CONTEXT_KEY: InjectionKey<CollapseContext> =
+  Symbol('collapse-context');
+
+// 由 Collapse 提供上下文，后代在缺少提供者时抛错。
+export default function useCollapseContext() {
+  return {
+    provide(
+      ...args: Parameters<typeof createCollapseContext>
+    ): CollapseContext {
+      const context = createCollapseContext(...args);
+      vueProvide(COLLAPSE_CONTEXT_KEY, context);
+      return context;
+    },
+    inject(): CollapseContext {
+      const context = vueInject(COLLAPSE_CONTEXT_KEY);
+      if (!context) {
+        throw new Error('CollapseContext is not provided');
+      }
+      return context;
+    },
   };
 }

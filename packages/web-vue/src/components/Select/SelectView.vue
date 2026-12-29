@@ -93,7 +93,7 @@ import { ref, toRefs, computed } from 'vue';
 import { VirtualListProps } from '@shared/components/VirtualList/type';
 import { RecordType } from '@shared/type';
 import { isNumber, getSlotFunction } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useSelectContext } from './hooks';
 import useScrollReach from '@/components/List/hooks/useScrollReach';
 import { VirtualList } from '@shared/components';
 import {
@@ -111,7 +111,7 @@ const props = defineProps<{
 const { virtualListProps } = toRefs(props);
 // 接收注入
 const { slots, isEmpty, fieldKey, renderOptions, emits } =
-  useContext().inject();
+  useSelectContext().inject();
 // 滚动的ref
 const scrollRef = ref<HTMLDivElement>();
 // 是否是虚拟列表

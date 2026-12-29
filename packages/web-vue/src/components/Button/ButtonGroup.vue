@@ -12,7 +12,7 @@
 
 <script lang="ts" setup>
 import { ButtonGroupProps, ButtonGroupSlots } from './type';
-import useContext from './hooks/useContext';
+import { useButtonContext } from './hooks';
 defineOptions({
   name: 'ButtonGroup',
 });
@@ -25,7 +25,7 @@ const props = withDefaults(defineProps<ButtonGroupProps>(), {
   disabled: false,
 });
 // 获取全局配置
-useContext().provide(props);
+useButtonContext().provide(props);
 </script>
 
 <style lang="less">

@@ -25,7 +25,7 @@
 <script lang="ts" setup>
 import { toRefs } from 'vue';
 import { DoptionProps, DoptionValue, DoptionSlots } from './type';
-import useContext from './hooks/useContext';
+import { useDropdownContext } from './hooks';
 defineOptions({
   name: 'Doption',
 });
@@ -40,7 +40,7 @@ const emits = defineEmits<{
 }>();
 const { value: optionValue, disabled, isSubmenu } = toRefs(props);
 // dropdown传递的值
-const { select } = useContext().inject();
+const { select } = useDropdownContext().inject();
 // 处理后缀点击
 const handleClick = (ev: MouseEvent) => {
   if (disabled.value) return;

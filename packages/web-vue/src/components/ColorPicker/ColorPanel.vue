@@ -77,7 +77,7 @@
 <script lang="ts" setup>
 import { ref } from 'vue';
 import { useI18n } from '@shared/utils';
-import useContext from './hooks/useContext';
+import { useColorPickerContext } from './hooks';
 import ColorPalette from './ColorPalette.vue';
 import ColorInput from './ColorInput.vue';
 import ColorList from './ColorList.vue';
@@ -95,7 +95,7 @@ const {
   hideTrigger,
   presetColors,
   historyColors,
-} = useContext().inject();
+} = useColorPickerContext().inject();
 // 国际化
 const { t } = useI18n();
 // 组件实例

@@ -39,7 +39,7 @@
 import { ref, computed } from 'vue';
 import { SliderProps, SliderEmits } from './type';
 import { PositionData } from './hooks/useSliderDraggable';
-import useContext from './hooks/useContext';
+import { useSliderContext } from './hooks';
 import SliderTicks from './SliderTicks.vue';
 import SliderBtn from './SliderBtn.vue';
 import SliderInput from './SliderInput.vue';
@@ -70,7 +70,7 @@ const emits = defineEmits<SliderEmits>();
 const trackRef = ref<HTMLDivElement>();
 // 注入
 const { ticks, marks, range, direction, min, normalizeValue } =
-  useContext().provide(props, emits, trackRef);
+  useSliderContext().provide(props, emits, trackRef);
 // 开始按钮的位置
 const startPosition = ref<PositionData>({
   bottom: 0,
