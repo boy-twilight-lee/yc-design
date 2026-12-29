@@ -38,12 +38,11 @@
         'yc-layout-sider-has-trigger': showTrigger,
       },
     ]"
-    :style="{
-      ...($attrs.style || {}),
-      width: computedCollapsed
-        ? valueToPx(collapsedWidth)
-        : ($attrs.style as CSSProperties)?.width || valueToPx(asideWidth),
-    }"
+    :style="[
+      { width: valueToPx(asideWidth) },
+      $attrs.style as StyleValue,
+      computedCollapsed && { width: valueToPx(collapsedWidth) },
+    ]"
   >
     <div class="yc-layout-sider-children">
       <slot />
@@ -63,7 +62,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs, computed, CSSProperties } from 'vue';
+import { ref, toRefs, computed, StyleValue } from 'vue';
 import { LayoutSiderProps, LayoutSiderEmits, LayoutSiderSlots } from './type';
 import { mediaQueryHandler, valueToPx } from '@shared/utils';
 import { IconArrowRight } from '@shared/icons';

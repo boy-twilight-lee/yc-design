@@ -14,10 +14,7 @@
         },
         $attrs.class,
       ]"
-      :style="{
-        ...style,
-        ...($attrs.style || {}),
-      }"
+      :style="[style, $attrs.style as StyleValue]"
       ref="affixRef"
     >
       <slot />
@@ -26,7 +23,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs, computed, CSSProperties, watch } from 'vue';
+import { ref, toRefs, computed, CSSProperties, StyleValue, watch } from 'vue';
 import { AffixProps, AffixEmits, AffixSlots, AffixExpose } from './type';
 import {
   findFirstScrollableParent,

@@ -23,10 +23,10 @@
   </define-list>
   <yc-scrollbar
     v-if="!isFunction(getScrollElement)"
-    :style="{
-      ...($attrs.style || {}),
-      overflow: `${horizontal ? 'auto' : 'hidden'} ${horizontal ? 'hidden' : 'auto'}`,
-    }"
+    :style="[
+      $attrs.style,
+      { overflow: horizontal ? 'auto hidden' : 'hidden auto' },
+    ]"
     :class="$attrs.class"
     ref="scrollContainerRef"
   >

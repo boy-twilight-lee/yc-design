@@ -8,10 +8,7 @@
         `yc-drawer-placement-${placement}`,
         $attrs.class,
       ]"
-      :style="{
-        ...teleportStyle,
-        ...($attrs.style ?? {}),
-      }"
+      :style="[teleportStyle, $attrs.style as StyleValue]"
     >
       <!-- mask -->
       <transition name="fade">
@@ -83,7 +80,7 @@
 </template>
 
 <script lang="ts" setup>
-import { toRefs, computed, CSSProperties } from 'vue';
+import { toRefs, computed, CSSProperties, StyleValue } from 'vue';
 import { DrawerProps, DrawerEmits, DrawerSlots } from './type';
 import { getGlobalConfig, valueToPx, useI18n } from '@shared/utils';
 import useDrawerClose from '@/components/Modal/hooks/useModalClose';

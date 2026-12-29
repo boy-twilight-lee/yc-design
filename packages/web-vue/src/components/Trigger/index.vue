@@ -29,11 +29,7 @@
           },
           $attrs.class,
         ]"
-        :style="{
-          ...teleportStyle,
-          ...popupStyle,
-          ...($attrs.style || {}),
-        }"
+        :style="[teleportStyle, popupStyle, $attrs.style]"
         ref="popupRef"
         @mouseenter="handleMouseenter"
         @mouseleave="handleMouseleave"

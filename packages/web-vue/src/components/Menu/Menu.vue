@@ -9,12 +9,10 @@
         'yc-menu-collapsed': computedCollapsed && mode != 'horizontal',
       },
     ]"
-    :style="{
-      ...($attrs.style || {}),
-      width: computedCollapsed
-        ? collapsedWidth
-        : ($attrs.style as CSSProperties)?.width,
-    }"
+    :style="[
+      $attrs.style as StyleValue,
+      computedCollapsed && { width: collapsedWidth },
+    ]"
   >
     <div class="yc-menu-inner" ref="menuRef">
       <slot />
@@ -34,7 +32,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, CSSProperties } from 'vue';
+import { ref, StyleValue } from 'vue';
 import { MenuProps, MenuEmits, MenuSlots } from './type';
 import { mediaQueryHandler } from '@shared/utils';
 import { IconMenuFold, IconMenuUnfold } from '@shared/icons';

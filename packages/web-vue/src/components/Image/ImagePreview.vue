@@ -3,10 +3,7 @@
     <div
       v-if="outerVisible"
       :class="['yc-image-preview', $attrs.class]"
-      :style="{
-        ...teleportStyle,
-        ...($attrs.style ?? {}),
-      }"
+      :style="[teleportStyle, $attrs.style as StyleValue]"
     >
       <transition name="fade">
         <div v-show="innerVisible" class="yc-image-preview-mask"></div>
@@ -64,7 +61,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs } from 'vue';
+import { ref, toRefs, StyleValue } from 'vue';
 import {
   ImagePreviewProps,
   ImagePreviewEmits,

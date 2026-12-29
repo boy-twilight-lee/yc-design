@@ -29,9 +29,7 @@
           'yc-picker-range': type == 'time-range',
         },
       ]"
-      :style="{
-        ...($attrs.style || {}),
-      }"
+      :style="$attrs.style as StyleValue"
     >
       <!-- prefix -->
       <div v-if="$slots.prefix" class="yc-picker-prefix">
@@ -110,7 +108,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, StyleValue } from 'vue';
 import { TimePickerProps, TimePickerEmits, TimePickerSlots } from './type';
 import { getGlobalConfig, isArray, Dayjs } from '@shared/utils';
 import { useTimePickerContext } from './hooks';

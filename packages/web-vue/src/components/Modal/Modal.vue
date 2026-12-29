@@ -10,10 +10,7 @@
           'yc-modal-simple': simple,
         },
       ]"
-      :style="{
-        ...teleportStyle,
-        ...($attrs.style ?? {}),
-      }"
+      :style="[teleportStyle, $attrs.style as StyleValue]"
     >
       <!-- mask -->
       <transition :name="maskAnimationName">
@@ -107,7 +104,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, toRefs, computed, CSSProperties } from 'vue';
+import { ref, toRefs, computed, CSSProperties, StyleValue } from 'vue';
 import { ModalProps, ModalEmits, ModalSlots } from './type';
 import { getGlobalConfig, valueToPx, useI18n } from '@shared/utils';
 import useModalClose from './hooks/useModalClose';
