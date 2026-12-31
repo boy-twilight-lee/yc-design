@@ -3,12 +3,16 @@ import AutoImport from 'unplugin-auto-import/vite';
 import Components from 'unplugin-vue-components/vite';
 import { ArcoResolver } from 'unplugin-vue-components/resolvers';
 
+// GitHub Pages 提供仓库子路径，本地和独立域名继续使用根路径。
+const base = `${process.env.DOCS_BASE_PATH || ''}/`;
+
 export default defineConfig({
+  base,
   title: 'Yc Design Vue',
   description: '基于 Vue 3 和 TypeScript 构建的现代化企业级 UI 组件库',
   lang: 'zh-CN',
   head: [
-    ['link', { rel: 'icon', href: '/logo.svg' }],
+    ['link', { rel: 'icon', href: `${base}logo.svg` }],
     ['meta', { name: 'theme-color', content: '#165DFF' }],
   ],
   themeConfig: {
@@ -22,10 +26,10 @@ export default defineConfig({
     },
     nav: [
       { text: '指南', link: '/guide/' },
-      { text: '组件', link: '/components/button' },
+      { text: '组件', link: '/components/button/' },
       {
         text: 'GitHub',
-        link: 'https://github.com/boy-twilight-lee/yc-design-vue',
+        link: 'https://github.com/boy-twilight-lee/yc-design',
       },
     ],
     sidebar: {
@@ -230,7 +234,7 @@ export default defineConfig({
     socialLinks: [
       {
         icon: 'github',
-        link: 'https://github.com/boy-twilight-lee/yc-design-vue',
+        link: 'https://github.com/boy-twilight-lee/yc-design',
       },
     ],
     search: {

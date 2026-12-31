@@ -10,10 +10,10 @@ hero:
       link: /guide/
     - theme: alt
       text: 查看组件
-      link: /components/button
+      link: /components/button/
     - theme: alt
       text: 在 GitHub 上查看
-      link: https://github.com/boy-twilight-lee/yc-design-vue
+      link: https://github.com/boy-twilight-lee/yc-design
 
 features:
   - icon: 🚀
