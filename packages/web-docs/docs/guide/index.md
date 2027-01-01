@@ -149,6 +149,6 @@ export default defineConfig({
 
 我们是一个开放和友好的社区。如果您在使用过程中遇到任何问题，或有任何建议，欢迎通过以下方式与我们交流：
 
-- 🐞 **报告 Bug**: 在 **[GitHub Issues](https://github.com/boy-twilight-lee/yc-design-vue/issues)** 查找类似的问题或提交新的 Issue。
+- 🐞 **报告 Bug**: 在 **[GitHub Issues](https://github.com/boy-twilight-lee/yc-design/issues)** 查找类似的问题或提交新的 Issue。
 - 💡 **功能建议**: 同样可以通过 **[GitHub Issues](https://github.com/boy-twilight-lee/yc-design-vue/issues/new)** 提出您的宝贵想法。
-- 💬 **参与讨论**: 在 **[Discussions](https://github.com/boy-twilight-lee/yc-design-vue/discussions)** 分享您的想法和经验。
+- 💬 **参与讨论**: 在 **[Discussions](https://github.com/boy-twilight-lee/yc-design/discussions)** 分享您的想法和经验。
